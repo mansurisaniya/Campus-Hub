@@ -1,0 +1,494 @@
+/* CampusHub - Smart University Portal Design System (Phase 2 Professional Upgrade) */
+
+:root {
+  --ch-navy-dark: #0f172a;
+  --ch-navy-medium: #1e293b;
+  --ch-navy-light: #334155;
+  --ch-blue-primary: #1e3a8a;
+  --ch-blue-accent: #2563eb;
+  --ch-blue-light: #e0f2fe;
+  --ch-teal-accent: #0284c7;
+  --ch-bg-light: #f8fafc;
+  --ch-card-border: #e2e8f0;
+  --ch-text-main: #334155;
+  --ch-text-muted: #64748b;
+  --ch-gold: #f59e0b;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--ch-bg-light);
+  color: var(--ch-text-main);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* ═══════════════════════════════════════════
+   NAVBAR — Professional Clean Design
+   ═══════════════════════════════════════════ */
+.navbar-campushub {
+  background-color: var(--ch-navy-dark) !important;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.2);
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Brand */
+.navbar-campushub .navbar-brand {
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.4px;
+  color: #ffffff !important;
+  text-decoration: none;
+}
+.navbar-campushub .brand-name {
+  color: #fff;
+}
+.ch-brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 2px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.ch-footer-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 2px;
+}
+.auth-brand-logo {
+  height: 84px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 10px;
+}
+.navbar-campushub .brand-badge {
+  background: linear-gradient(135deg, var(--ch-blue-accent), var(--ch-teal-accent));
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  vertical-align: middle;
+}
+
+/* Nav Links — Left Side */
+.navbar-campushub .nav-link {
+  color: #94a3b8 !important;
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.8rem !important;
+  border-radius: 6px;
+  transition: color 0.18s ease, background 0.18s ease;
+  letter-spacing: 0.01em;
+}
+.navbar-campushub .nav-link:hover {
+  color: #ffffff !important;
+  background-color: rgba(255,255,255,0.08);
+}
+.navbar-campushub .nav-link.active {
+  color: #ffffff !important;
+  background-color: rgba(255,255,255,0.1);
+}
+.navbar-campushub .nav-link.dropdown-toggle::after {
+  opacity: 0.6;
+  margin-left: 4px;
+}
+
+/* Vertical Divider between left nav and right section */
+.nav-divider {
+  display: inline-block;
+  width: 1px;
+  height: 22px;
+  background: rgba(255,255,255,0.15);
+  margin: 0 4px;
+  vertical-align: middle;
+}
+
+/* My Portal / Role Button */
+.nav-portal-btn {
+  color: #cbd5e1 !important;
+  font-weight: 600 !important;
+  font-size: 0.88rem !important;
+  background: rgba(255,255,255,0.07) !important;
+  border-radius: 7px !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  padding: 0.4rem 0.85rem !important;
+  transition: all 0.2s ease !important;
+}
+.nav-portal-btn:hover,
+.nav-portal-btn.active {
+  background: rgba(255,255,255,0.14) !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.2) !important;
+}
+
+/* Dashboard Button */
+.btn-dashboard {
+  background: linear-gradient(135deg, var(--ch-blue-accent), var(--ch-teal-accent));
+  color: #ffffff !important;
+  font-weight: 600;
+  font-size: 0.85rem;
+  border-radius: 7px;
+  padding: 0.4rem 1rem;
+  border: none;
+  transition: all 0.22s ease;
+  white-space: nowrap;
+}
+.btn-dashboard:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37,99,235,0.35);
+  color: #fff !important;
+}
+
+/* Register Button */
+.btn-nav-accent {
+  background-color: var(--ch-blue-accent);
+  color: #ffffff !important;
+  font-weight: 600;
+  border-radius: 7px;
+  padding: 0.4rem 1rem;
+  border: none;
+  transition: all 0.22s ease;
+  font-size: 0.85rem;
+}
+.btn-nav-accent:hover {
+  background-color: #1d4ed8;
+  transform: translateY(-1px);
+  color: #fff !important;
+}
+
+/* User Pill (right side avatar area) */
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.3rem 0.5rem !important;
+  border-radius: 50px;
+  transition: background 0.18s ease;
+  text-decoration: none !important;
+}
+.user-pill:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+/* User Avatar Circle — small (navbar) */
+.user-avatar-circle {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ch-blue-accent), var(--ch-teal-accent));
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+}
+
+/* User Avatar Circle — large (dropdown header) */
+.user-avatar-circle-lg {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ch-blue-accent), var(--ch-teal-accent));
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+}
+
+.user-display-name {
+  color: #e2e8f0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-chevron {
+  color: #64748b;
+  font-size: 0.7rem;
+  transition: transform 0.2s ease;
+}
+.user-pill[aria-expanded="true"] .user-chevron {
+  transform: rotate(180deg);
+}
+
+/* ── DROPDOWN MENU — Professional Style ── */
+.dropdown-menu-pro {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 6px;
+  background: #ffffff;
+  min-width: 200px;
+  margin-top: 6px !important;
+  animation: dropdownFadeIn 0.15s ease;
+}
+@keyframes dropdownFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.dropdown-menu-pro .dropdown-header {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  padding: 6px 10px 3px;
+  margin: 0;
+}
+.dropdown-menu-pro .dropdown-item {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #334155;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  transition: background 0.15s ease, color 0.15s ease;
+  display: flex;
+  align-items: center;
+}
+.dropdown-menu-pro .dropdown-item:hover,
+.dropdown-menu-pro .dropdown-item:focus {
+  background-color: #f1f5f9;
+  color: #1e293b;
+}
+.dropdown-menu-pro .dropdown-divider {
+  border-color: #f1f5f9;
+  margin: 4px 0;
+}
+.fw-500 { font-weight: 500; }
+.fw-600 { font-weight: 600; }
+
+
+/* Hero & Header Banners */
+.hero-section {
+  background: linear-gradient(135deg, var(--ch-navy-dark) 0%, var(--ch-navy-medium) 60%, var(--ch-blue-primary) 100%);
+  color: #ffffff;
+  padding: 5rem 0 4.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-header-banner {
+  background: linear-gradient(135deg, var(--ch-navy-dark), var(--ch-blue-primary));
+  color: #ffffff;
+  padding: 3.5rem 0 3rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Cards & Elevated Components */
+.card-custom {
+  background: #ffffff;
+  border: 1px solid var(--ch-card-border);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-custom:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px -4px rgba(15, 23, 42, 0.09);
+  border-color: #cbd5e1;
+}
+
+.stat-card {
+  background: #ffffff;
+  border: 1px solid var(--ch-card-border);
+  border-radius: 12px;
+  padding: 1.75rem 1.5rem;
+  text-align: center;
+  border-top: 4px solid var(--ch-blue-accent);
+}
+
+.stat-number {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--ch-navy-dark);
+  line-height: 1;
+}
+
+.stat-label {
+  color: var(--ch-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 0.5rem;
+}
+
+/* Search & Filter Bar */
+.filter-bar {
+  background: #ffffff;
+  border: 1px solid var(--ch-card-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  margin-bottom: 2rem;
+}
+
+/* Badge Chipping */
+.badge-degree {
+  background-color: var(--ch-blue-light);
+  color: var(--ch-teal-accent);
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+}
+
+.badge-future {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.card-placeholder {
+  opacity: 0.88;
+  background-color: #fafafa;
+  border-style: dashed;
+}
+
+/* Table Enhancements */
+.table-custom {
+  background: #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+
+.table-custom th {
+  background-color: var(--ch-navy-medium);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.9rem 1rem;
+}
+
+.table-custom td {
+  padding: 0.9rem 1rem;
+  vertical-align: middle;
+  font-size: 0.93rem;
+}
+
+/* Footer Styling */
+.footer-campushub {
+  background-color: var(--ch-navy-dark);
+  color: #94a3b8;
+  padding: 3.5rem 0 1.5rem;
+  border-top: 1px solid #1e293b;
+}
+
+.footer-campushub h5 {
+  color: #ffffff;
+  font-weight: 700;
+  margin-bottom: 1.2rem;
+  font-size: 1.05rem;
+}
+
+.footer-campushub a {
+  color: #94a3b8;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-campushub a:hover {
+  color: #ffffff;
+}
+
+.icon-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background-color: var(--ch-blue-light);
+  color: var(--ch-blue-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+
+.alert-custom {
+  border-radius: 10px;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* Global button rounding */
+.btn {
+  border-radius: 6px;
+}
+
+/* Main content padding */
+main {
+  padding: 2rem 0;
+}
+
+/* Card spacing */
+.card-custom {
+  margin-bottom: 1rem;
+}
+
+/* Form control spacing */
+.form-control {
+  margin-bottom: 1rem;
+}
+
+/* Spacing between sections */
+section + section {
+  margin-top: 2rem;
+}
+
+
+/* Global button rounding */
+.btn {
+  border-radius: 6px;
+}
+
+/* Main content padding */
+main {
+  padding: 2rem 0;
+}
+
+/* Card spacing */
+.card-custom {
+  margin-bottom: 1rem;
+}
+
+/* Form control spacing */
+.form-control {
+  margin-bottom: 1rem;
+}
