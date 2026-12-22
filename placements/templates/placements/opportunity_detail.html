@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ opportunity.title }} - Placement Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-3">{{ opportunity.title }}</h2>
+  <div class="row">
+    <div class="col-md-8">
+      <p><strong>Company:</strong> {{ opportunity.company.name }}</p>
+      {% if opportunity.company.logo %}
+        <img src="{{ opportunity.company.logo.url }}" alt="{{ opportunity.company.name }} logo" class="img-fluid mb-3" style="max-height:150px;">
+      {% endif %}
+      <p><strong>Type:</strong> {{ opportunity.get_opportunity_type_display }}</p>
+      <p><strong>Location:</strong> {{ opportunity.work_location }}</p>
+      <p><strong>Work mode:</strong> {{ opportunity.get_work_mode_display }}</p>
+      {% if opportunity.salary %}<p><strong>Salary / Stipend:</strong> {{ opportunity.salary }}</p>{% endif %}
+      <p><strong>Application deadline:</strong> {{ opportunity.deadline|date:"M d, Y" }}</p>
+      {% if opportunity.opening_date %}<p><strong>Opening date:</strong> {{ opportunity.opening_date|date:"M d, Y" }}</p>{% endif %}
+      <hr>
+      <h5>Description & Responsibilities</h5>
+      <p>{{ opportunity.description|linebreaks }}</p>
+      <h5>Required Skills</h5>
+      <p>{{ opportunity.required_skills|linebreaks }}</p>
+      <h5>Eligibility Criteria</h5>
+      <p>{{ opportunity.eligibility_criteria|linebreaks }}</p>
+      {% if opportunity.application_instructions %}
+        <h5>Application Instructions</h5>
+        <p>{{ opportunity.application_instructions|linebreaks }}</p>
+      {% endif %}
+      {% if opportunity.application_url %}
+        <p><a href="{{ opportunity.application_url }}" class="btn btn-primary" target="_blank">External Application Link</a></p>
+      {% endif %}
+    </div>
+    <div class="col-md-4">
+
+    </div>
+  </div>
+</div>
+{% endblock %}
