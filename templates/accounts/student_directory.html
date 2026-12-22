@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Roster Directory – CampusHub Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header Banner -->
+<section class="page-header-banner">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-2">Restricted Access &bull; Staff Only</span>
+                <h1 class="display-5 fw-bold mb-2">Student Roster Directory</h1>
+                <p class="lead text-light opacity-75 mb-0">Browse student enrollment records across departments and academic programs.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <form method="get" action="{% url 'accounts:student_directory' %}" class="row g-3">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="q" class="form-control" placeholder="Search student name, ID, or email..." value="{{ query }}">
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="department" class="form-select">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.pk }}" {% if selected_department == dept.pk|stringformat:"i" %}selected{% endif %}>
+                                {{ dept.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="program" class="form-select">
+                        <option value="">All Programs</option>
+                        {% for prog in programs %}
+                            <option value="{{ prog.pk }}" {% if selected_program == prog.pk|stringformat:"i" %}selected{% endif %}>
+                                {{ prog.code }} - {{ prog.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-funnel me-1"></i> Filter
+                    </button>
+                    {% if query or selected_department or selected_program or selected_semester %}
+                        <a href="{% url 'accounts:student_directory' %}" class="btn btn-outline-secondary fw-semibold">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Student Table -->
+        {% if page_obj.object_list %}
+            <div class="card card-custom shadow-sm mb-4">
+                <div class="table-responsive">
+                    <table class="table table-hover table-custom mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Full Name</th>
+                                <th>Department</th>
+                                <th>Program</th>
+                                <th>Semester</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in page_obj.object_list %}
+                                <tr>
+                                    <td class="font-monospace fw-bold text-primary">{{ student.student_id }}</td>
+                                    <td class="fw-semibold text-dark">{{ student.user.get_full_name|default:student.user.username }}</td>
+                                    <td>{{ student.department.code|default:"Unassigned" }}</td>
+                                    <td>
+                                        {% if student.program %}
+                                            <span class="badge bg-light text-dark border">{{ student.program.code }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="badge bg-info-subtle text-info border">Sem {{ student.semester }}</span></td>
+                                    <td>
+                                        {% if student.enrollment_status == 'Active' %}
+                                            <span class="badge bg-success-subtle text-success border">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary-subtle text-secondary border">{{ student.enrollment_status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Student pagination">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&department={{ selected_department }}&program={{ selected_program }}&semester={{ selected_semester }}">Previous</a>
+                        </li>
+                    {% endif %}
+
+                    {% for i in page_obj.paginator.page_range %}
+                        <li class="page-item {% if page_obj.number == i %}active{% endif %}">
+                            <a class="page-link" href="?page={{ i }}&q={{ query }}&department={{ selected_department }}&program={{ selected_program }}&semester={{ selected_semester }}">{{ i }}</a>
+                        </li>
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&department={{ selected_department }}&program={{ selected_program }}&semester={{ selected_semester }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="card card-custom p-5 text-center my-4">
+                <i class="bi bi-people-fill text-muted display-4 mb-3"></i>
+                <h4 class="fw-bold">No Students Found</h4>
+                <p class="text-muted">No student enrollment records match your search query.</p>
+                <div>
+                    <a href="{% url 'accounts:student_directory' %}" class="btn btn-primary fw-semibold">Reset Filters</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

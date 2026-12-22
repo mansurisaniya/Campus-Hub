@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Digital Document Center – CampusHub Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header-banner">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge bg-primary px-3 py-2 rounded-pill mb-2">Institutional Repository</span>
+                <h1 class="display-5 fw-bold mb-2">Digital Document Center</h1>
+                <p class="lead text-light opacity-75 mb-0">Official academic regulations, university forms, syllabus handbooks, and administrative guidelines.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                {% if is_admin %}
+                    <a href="{% url 'core:document_upload' %}" class="btn btn-warning fw-semibold shadow-sm">
+                        <i class="bi bi-cloud-arrow-up me-1"></i> Upload Document
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Search & Filter Bar -->
+        <div class="filter-bar mb-4">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="q" class="form-control" placeholder="Search document title or keywords..." value="{{ search_query }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="department" class="form-select">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.id }}" {% if selected_dept == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-funnel me-1"></i> Filter
+                    </button>
+                    {% if search_query or selected_category or selected_dept %}
+                        <a href="{% url 'core:document_list' %}" class="btn btn-outline-secondary">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Documents Table / Cards -->
+        {% if documents %}
+            <div class="card card-custom p-0 bg-white shadow-sm overflow-hidden mb-4">
+                <div class="table-responsive">
+                    <table class="table table-hover table-custom border-0 align-middle mb-0">
+                        <thead class="bg-light text-muted fs-7">
+                            <tr>
+                                <th class="ps-4">Document Title</th>
+                                <th>Category</th>
+                                <th>Department</th>
+                                <th>File Size</th>
+                                <th>Access Level</th>
+                                <th>Downloads</th>
+                                <th>Updated</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in documents %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-file-earmark-pdf text-danger fs-4"></i>
+                                        <div>
+                                            <div class="fw-bold text-dark">{{ doc.title }}</div>
+                                            {% if doc.description %}
+                                                <div class="small text-muted">{{ doc.description|truncatewords:10 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary-subtle text-primary fw-medium px-2 py-1 rounded">
+                                        {{ doc.category }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if doc.department %}
+                                        <span class="badge bg-light text-dark border">{{ doc.department.code }}</span>
+                                    {% else %}
+                                        <span class="small text-muted">All University</span>
+                                    {% endif %}
+                                </td>
+                                <td class="font-monospace small text-muted">{{ doc.file_size|default:"—" }}</td>
+                                <td>
+                                    {% if doc.is_restricted %}
+                                        <span class="badge bg-warning-subtle text-dark border">
+                                            <i class="bi bi-lock-fill me-1"></i> Restricted
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success-subtle text-success border">
+                                            <i class="bi bi-unlock-fill me-1"></i> Public
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted text-center font-monospace">{{ doc.downloads_count }}</td>
+                                <td class="small text-muted">{{ doc.upload_date|date:"M d, Y" }}</td>
+                                <td class="text-end pe-4">
+                                    {% if doc.is_restricted and not user.is_authenticated %}
+                                        <a href="{% url 'accounts:login' %}?next={% url 'core:document_download' doc.pk %}" class="btn btn-outline-warning btn-sm fw-semibold">
+                                            <i class="bi bi-box-arrow-in-right me-1"></i> Login to Download
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'core:document_download' doc.pk %}" class="btn btn-primary btn-sm fw-semibold shadow-sm">
+                                            <i class="bi bi-download me-1"></i> Download
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            {% if documents.has_other_pages %}
+            <nav aria-label="Documents pagination" class="d-flex justify-content-center">
+                <ul class="pagination pagination-custom">
+                    {% if documents.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ documents.previous_page_number }}&q={{ search_query }}&category={{ selected_category }}&department={{ selected_dept }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    {% for p in documents.paginator.page_range %}
+                        <li class="page-item {% if documents.number == p %}active{% endif %}">
+                            <a class="page-link" href="?page={{ p }}&q={{ search_query }}&category={{ selected_category }}&department={{ selected_dept }}">{{ p }}</a>
+                        </li>
+                    {% endfor %}
+                    {% if documents.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ documents.next_page_number }}&q={{ search_query }}&category={{ selected_category }}&department={{ selected_dept }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+        {% else %}
+            <div class="card card-custom p-5 text-center bg-white">
+                <i class="bi bi-folder-x fs-1 text-muted mb-3"></i>
+                <h4 class="fw-bold text-dark">No Documents Found</h4>
+                <p class="text-muted mb-3">No official documents matched your search or filter criteria.</p>
+                <a href="{% url 'core:document_list' %}" class="btn btn-primary btn-sm fw-semibold mx-auto">Reset Filters</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

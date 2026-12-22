@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Faculty Dashboard – CampusHub Portal{% endblock %}
+
+{% block content %}
+<section class="bg-dark text-white py-4 position-relative" style="background: linear-gradient(135deg, var(--ch-navy-dark), var(--ch-navy-medium));">
+    <div class="container">
+        <div class="row align-items-center gy-3">
+            <div class="col-md-8">
+                <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-2">Faculty Academic Portal</span>
+                <h2 class="fw-bold mb-1">Welcome, Professor {{ user.first_name|default:user.username }}!</h2>
+                <p class="text-light opacity-75 mb-0 small">
+                    <i class="bi bi-briefcase me-1"></i> EMP ID: <strong class="text-white">{{ faculty_profile.employee_id|default:"FAC-2024-001" }}</strong> | 
+                    <i class="bi bi-building me-1"></i> {{ faculty_profile.department.name|default:"School of Computer Science" }}
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{% url 'accounts:academic_profile' %}" class="btn btn-primary btn-sm fw-semibold me-2">
+                    <i class="bi bi-person me-1"></i> My Profile
+                </a>
+                <a href="{% url 'accounts:logout' %}" class="btn btn-outline-light btn-sm fw-semibold">
+                    <i class="bi bi-box-arrow-right me-1"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Real Database Metric Summary Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-primary border-4 h-100 shadow-sm">
+                    <div class="text-muted fs-7">Assigned Examinations</div>
+                    <div class="fw-bold text-primary fs-3 mt-1">{{ assigned_exams_count }} Exams</div>
+                    <a href="{% url 'academics:faculty_marks_list' %}" class="small text-primary text-decoration-none fw-semibold">View Exams <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-warning border-4 h-100 shadow-sm">
+                    <div class="text-muted fs-7">Pending Marks Drafts</div>
+                    <div class="fw-bold text-warning fs-3 mt-1">{{ pending_marks_count }}</div>
+                    <a href="{% url 'academics:faculty_marks_list' %}" class="small text-warning text-decoration-none fw-semibold">Enter Marks <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-success border-4 h-100 shadow-sm">
+                    <div class="text-muted fs-7">Submitted Marks</div>
+                    <div class="fw-bold text-success fs-3 mt-1">{{ submitted_marks_count }}</div>
+                    <a href="{% url 'academics:faculty_marks_list' %}" class="small text-success text-decoration-none fw-semibold">Check Status <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-info border-4 h-100 shadow-sm">
+                    <div class="text-muted fs-7">Evaluated Modules</div>
+                    <div class="fw-bold text-info fs-3 mt-1">{{ evaluated_subjects_count }} Subjects</div>
+                    <a href="{% url 'academics:academic_analytics' %}" class="small text-info text-decoration-none fw-semibold">Analytics <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Action Tools Bar -->
+        <h4 class="fw-bold mb-3 text-dark">Faculty Quick Actions</h4>
+
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6 col-lg-2.4" style="flex: 0 0 20%; max-width: 20%;">
+                <a href="{% url 'academics:mark_attendance' %}" class="text-decoration-none">
+                    <div class="card card-custom p-3 bg-white text-center h-100">
+                        <div class="icon-circle bg-success-subtle text-success mx-auto mb-2"><i class="bi bi-person-check"></i></div>
+                        <h6 class="fw-bold text-dark mb-0">Mark Attendance</h6>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-2.4" style="flex: 0 0 20%; max-width: 20%;">
+                <a href="{% url 'academics:create_assignment' %}" class="text-decoration-none">
+                    <div class="card card-custom p-3 bg-white text-center h-100">
+                        <div class="icon-circle bg-warning-subtle text-warning mx-auto mb-2"><i class="bi bi-journal-plus"></i></div>
+                        <h6 class="fw-bold text-dark mb-0">Create Assignment</h6>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-2.4" style="flex: 0 0 20%; max-width: 20%;">
+                <a href="{% url 'academics:upload_material' %}" class="text-decoration-none">
+                    <div class="card card-custom p-3 bg-white text-center h-100">
+                        <div class="icon-circle bg-info-subtle text-info mx-auto mb-2"><i class="bi bi-cloud-upload"></i></div>
+                        <h6 class="fw-bold text-dark mb-0">Upload Material</h6>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-2.4" style="flex: 0 0 20%; max-width: 20%;">
+                <a href="{% url 'accounts:student_directory' %}" class="text-decoration-none">
+                    <div class="card card-custom p-3 bg-white text-center h-100">
+                        <div class="icon-circle bg-primary-subtle text-primary mx-auto mb-2"><i class="bi bi-person-lines-fill"></i></div>
+                        <h6 class="fw-bold text-dark mb-0">Student Roster</h6>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-2.4" style="flex: 0 0 20%; max-width: 20%;">
+                <a href="{% url 'academics:faculty_timetable' %}" class="text-decoration-none">
+                    <div class="card card-custom p-3 bg-white text-center h-100">
+                        <div class="icon-circle bg-secondary-subtle text-secondary mx-auto mb-2"><i class="bi bi-clock-history"></i></div>
+                        <h6 class="fw-bold text-dark mb-0">My Timetable</h6>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Today's Classes & Quick Management Links -->
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card card-custom p-4 bg-white h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="fw-bold text-dark mb-0"><i class="bi bi-calendar-event text-primary me-2"></i> Today's Lecture Schedule</h5>
+                        <a href="{% url 'academics:faculty_timetable' %}" class="small fw-semibold text-primary text-decoration-none">Full Schedule</a>
+                    </div>
+                    {% if todays_classes %}
+                        <div class="list-group list-group-flush">
+                            {% for item in todays_classes %}
+                                <div class="list-group-item px-0 border-bottom py-2.5">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="badge bg-primary-subtle text-primary font-monospace">{{ item.subject.code }}</span>
+                                        <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt text-primary me-1"></i> {{ item.room }}</span>
+                                    </div>
+                                    <div class="fw-bold text-dark">{{ item.subject.name }}</div>
+                                    <div class="small text-muted"><i class="bi bi-clock text-warning me-1"></i> {{ item.start_time|time:"h:i A" }} – {{ item.end_time|time:"h:i A" }} &bull; Program: {{ item.program.code }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="small text-muted mb-0">No lectures scheduled for today.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card card-custom p-4 bg-white h-100">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-layers text-primary me-2"></i> Content & Assignment Desk</h5>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'academics:faculty_assignment_list' %}" class="btn btn-outline-primary text-start fw-semibold py-2.5">
+                            <i class="bi bi-journal-text me-2"></i> Review All Assignments & Student Submissions
+                        </a>
+                        <a href="{% url 'academics:faculty_material_list' %}" class="btn btn-outline-secondary text-start fw-semibold py-2.5">
+                            <i class="bi bi-folder-check me-2"></i> Manage Uploaded Study Notes & References
+                        </a>
+                        <a href="{% url 'academics:mark_attendance' %}" class="btn btn-outline-success text-start fw-semibold py-2.5">
+                            <i class="bi bi-person-check me-2"></i> Mark / Edit Daily Attendance Roster
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

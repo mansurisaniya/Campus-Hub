@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Track Admission Application Status – CampusHub Portal{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <span class="badge bg-primary px-3 py-1.5 rounded-pill mb-2">Applicant Services</span>
+        <h1 class="display-5 fw-bold mb-2">Track Admission Application</h1>
+        <p class="lead text-light opacity-75 mb-0">Monitor your application status, review administrative remarks, and check verification updates.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+
+                <!-- If user is logged in, show their registered applications -->
+                {% if user.is_authenticated and user_applications %}
+                    <div class="card card-custom p-4 bg-white shadow-sm mb-4 border-start border-primary border-4">
+                        <h5 class="fw-bold text-dark mb-3">
+                            <i class="bi bi-person-badge-fill text-primary me-2"></i> Your Submitted Applications (Logged-in Account)
+                        </h5>
+                        <div class="list-group list-group-flush">
+                            {% for app in user_applications %}
+                                <div class="list-group-item px-0 py-3 d-flex flex-wrap justify-content-between align-items-center">
+                                    <div>
+                                        <span class="font-monospace fw-bold text-primary">{{ app.application_number }}</span>
+                                        <div class="fw-semibold text-dark">{{ app.program.name }} ({{ app.program.code }})</div>
+                                        <div class="small text-muted">Submitted on {{ app.application_date|date:"M d, Y" }} &bull; Cycle {{ app.academic_year }}</div>
+                                    </div>
+                                    <div class="text-md-end mt-2 mt-md-0">
+                                        <span class="badge 
+                                            {% if app.status == 'Approved' %}bg-success
+                                            {% elif app.status == 'Rejected' %}bg-danger
+                                            {% elif app.status == 'Under Review' %}bg-warning text-dark
+                                            {% elif app.status == 'Documents Required' %}bg-info text-dark
+                                            {% else %}bg-primary{% endif %} fs-6 mb-1">
+                                            {{ app.status }}
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Secure Tracking Form -->
+                <div class="card card-custom p-4 p-md-5 bg-white shadow-sm mb-4">
+                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-shield-lock-fill text-primary me-2"></i> Secure Application Lookup</h4>
+                    <p class="text-muted small mb-4">Enter your Application Number along with your registered Date of Birth or Email to verify ownership.</p>
+
+                    {% if verification_error %}
+                        <div class="alert alert-danger d-flex align-items-center mb-4">
+                            <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+                            <div>{{ verification_error }}</div>
+                        </div>
+                    {% endif %}
+
+                    <form method="post" class="row g-3">
+                        {% csrf_token %}
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Application Number <span class="text-danger">*</span></label>
+                            {{ form.application_number }}
+                            <div class="form-text">e.g., ADM-2026-00001</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Verification Factor <span class="text-danger">*</span></label>
+                            {{ form.verification_factor }}
+                            <div class="form-text">Your Date of Birth (YYYY-MM-DD) or Email address</div>
+                        </div>
+                        <div class="col-12 text-end pt-2">
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                <i class="bi bi-search me-1"></i> Check Application Status
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Verified Application Details Card -->
+                {% if tracked_application %}
+                    <div class="card card-custom p-4 p-md-5 bg-white shadow-sm border-top border-4 
+                        {% if tracked_application.status == 'Approved' %}border-success
+                        {% elif tracked_application.status == 'Rejected' %}border-danger
+                        {% elif tracked_application.status == 'Under Review' %}border-warning
+                        {% elif tracked_application.status == 'Documents Required' %}border-info
+                        {% else %}border-primary{% endif %}">
+                        
+                        <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4">
+                            <div>
+                                <span class="text-muted small text-uppercase">Application Record</span>
+                                <h3 class="fw-extrabold font-monospace text-primary mb-0">{{ tracked_application.application_number }}</h3>
+                            </div>
+                            <div class="text-end">
+                                <div class="text-muted small mb-1">Current Status</div>
+                                <span class="badge 
+                                    {% if tracked_application.status == 'Approved' %}bg-success
+                                    {% elif tracked_application.status == 'Rejected' %}bg-danger
+                                    {% elif tracked_application.status == 'Under Review' %}bg-warning text-dark
+                                    {% elif tracked_application.status == 'Documents Required' %}bg-info text-dark
+                                    {% else %}bg-primary{% endif %} fs-6 px-3 py-2">
+                                    {{ tracked_application.status }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Status Alert Message -->
+                        {% if tracked_application.status == 'Approved' %}
+                            <div class="alert alert-success d-flex align-items-center mb-4">
+                                <i class="bi bi-check-circle-fill fs-3 me-3"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Congratulations! Your application has been approved.</h6>
+                                    <p class="small mb-0">Our admissions coordinator will contact you with enrollment instructions and orientation schedule.</p>
+                                </div>
+                            </div>
+                        {% elif tracked_application.status == 'Documents Required' %}
+                            <div class="alert alert-warning d-flex align-items-center mb-4">
+                                <i class="bi bi-exclamation-circle-fill fs-3 me-3 text-warning"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Additional Documents Required</h6>
+                                    <p class="small mb-0">{{ tracked_application.admin_remarks|default:"Please provide certified copies of marksheets to the admissions office." }}</p>
+                                </div>
+                            </div>
+                        {% elif tracked_application.status == 'Rejected' %}
+                            <div class="alert alert-danger d-flex align-items-center mb-4">
+                                <i class="bi bi-x-circle-fill fs-3 me-3"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Application Not Accepted</h6>
+                                    <p class="small mb-0">{{ tracked_application.admin_remarks|default:"The application did not fulfill eligibility requirements for this program." }}</p>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Application Key Details Grid -->
+                        <div class="row g-3 mb-4 small">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <div class="text-muted">Applicant Name</div>
+                                    <div class="fw-bold text-dark fs-6">{{ tracked_application.applicant_name }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <div class="text-muted">Target Program</div>
+                                    <div class="fw-bold text-dark fs-6">{{ tracked_application.program.name }} ({{ tracked_application.program.code }})</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <div class="text-muted">Academic Department</div>
+                                    <div class="fw-bold text-dark">{{ tracked_application.department.name }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <div class="text-muted">Academic Cycle</div>
+                                    <div class="fw-bold text-dark">{{ tracked_application.academic_year }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status History Timeline -->
+                        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history text-primary me-2"></i> Application Status History</h5>
+                        {% if tracked_application.status_history.all %}
+                            <div class="timeline-custom">
+                                {% for item in tracked_application.status_history.all %}
+                                    <div class="border-start border-2 border-primary ps-3 pb-3 position-relative">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="badge bg-light text-dark border fw-bold">{{ item.new_status }}</span>
+                                            <span class="small text-muted">{{ item.created_at|date:"M d, Y h:i A" }}</span>
+                                        </div>
+                                        {% if item.remarks %}
+                                            <p class="small text-muted mb-0">{{ item.remarks }}</p>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="small text-muted mb-0">No status changes recorded yet.</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

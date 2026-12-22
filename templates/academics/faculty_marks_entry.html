@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Enter Marks - {{ subject.code }} | CampusHub{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb & Header -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'accounts:faculty_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'academics:faculty_marks_list' %}">Marks Entry</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ subject.code }}</li>
+        </ol>
+    </nav>
+
+    <div class="card border-0 shadow-sm mb-4 bg-light">
+        <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="badge bg-primary px-3 py-1 mb-2">{{ examination.name }}</span>
+                <h3 class="fw-bold mb-1">{{ subject.code }} &mdash; {{ subject.name }}</h3>
+                <p class="text-muted mb-0">Program: <strong>{{ subject.program.name }}</strong> &bull; Semester: {{ subject.semester }} &bull; Credits: {{ subject.credits }}</p>
+            </div>
+            <div>
+                <a href="{% url 'academics:faculty_marks_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Examinations
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mark Entry Form -->
+    <form method="post" id="marksForm">
+        {% csrf_token %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-body py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-table text-primary me-2"></i>Student Marks Entry Sheet</h5>
+                    <span class="badge bg-secondary">{{ student_rows|length }} Students</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <input type="text" id="searchStudent" class="form-control form-control-sm" placeholder="Search student name or ID..." onkeyup="filterStudents()">
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                {% if student_rows %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="studentMarksTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th style="width: 110px;">Internal (30)</th>
+                                <th style="width: 110px;">External (70)</th>
+                                <th style="width: 110px;">Practical</th>
+                                <th style="width: 110px;">Max Marks</th>
+                                <th style="width: 90px;" class="text-center">Total</th>
+                                <th style="width: 80px;" class="text-center">Grade</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in student_rows %}
+                            {% with s=row.student m=row.marks %}
+                            <tr class="student-row">
+                                <td>{{ forloop.counter }}</td>
+                                <td><span class="fw-bold text-dark">{{ s.student_id }}</span></td>
+                                <td>{{ s.user.get_full_name|default:s.user.username }}</td>
+                                <td>
+                                    <input type="number" step="0.5" min="0" max="100" name="internal_{{ s.id }}" value="{{ m.internal_marks|default:'0' }}" class="form-control form-control-sm mark-in internal-val" oninput="recalcRow(this)" {% if m.status == 'Published' %}readonly{% endif %}>
+                                </td>
+                                <td>
+                                    <input type="number" step="0.5" min="0" max="100" name="external_{{ s.id }}" value="{{ m.external_marks|default:'0' }}" class="form-control form-control-sm mark-in external-val" oninput="recalcRow(this)" {% if m.status == 'Published' %}readonly{% endif %}>
+                                </td>
+                                <td>
+                                    <input type="number" step="0.5" min="0" max="100" name="practical_{{ s.id }}" value="{{ m.practical_marks|default:'0' }}" class="form-control form-control-sm mark-in practical-val" oninput="recalcRow(this)" {% if m.status == 'Published' %}readonly{% endif %}>
+                                </td>
+                                <td>
+                                    <input type="number" step="1" min="1" max="500" name="max_marks_{{ s.id }}" value="{{ m.maximum_marks|default:'100' }}" class="form-control form-control-sm max-val" oninput="recalcRow(this)" {% if m.status == 'Published' %}readonly{% endif %}>
+                                </td>
+                                <td class="text-center fw-bold text-primary total-cell">
+                                    {{ m.total_marks|default:"0.00" }}
+                                </td>
+                                <td class="text-center grade-cell">
+                                    <span class="badge {% if m.grade == 'A+' or m.grade == 'A' %}bg-success{% elif m.grade == 'F' %}bg-danger{% else %}bg-primary{% endif %}">
+                                        {{ m.grade|default:"F" }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <input type="text" name="remarks_{{ s.id }}" value="{{ m.remarks|default:'' }}" class="form-control form-control-sm" placeholder="Optional" {% if m.status == 'Published' %}readonly{% endif %}>
+                                </td>
+                            </tr>
+                            {% endwith %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    No active student enrollments found for this subject.
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Form Action Footer -->
+            <div class="card-footer bg-body py-3 d-flex justify-content-between align-items-center">
+                <div class="small text-muted">
+                    <i class="bi bi-info-circle me-1"></i> Marks will be automatically graded upon saving (A+ &ge; 90%, A &ge; 80%, B+ &ge; 70%, B &ge; 60%, C &ge; 50%, D &ge; 40%, F &lt; 40%).
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" name="action" value="save_draft" class="btn btn-secondary shadow-sm">
+                        <i class="bi bi-save me-1"></i> Save Draft Marks
+                    </button>
+                    <button type="submit" name="action" value="submit_review" onclick="return confirm('Are you sure you want to submit marks for Admin Review?')" class="btn btn-success shadow-sm">
+                        <i class="bi bg-check-circle me-1"></i> Submit Marks for Review
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function filterStudents() {
+        let input = document.getElementById("searchStudent").value.toUpperCase();
+        let rows = document.querySelectorAll(".student-row");
+        rows.forEach(row => {
+            let text = row.innerText.toUpperCase();
+            row.style.display = text.indexOf(input) > -1 ? "" : "none";
+        });
+    }
+
+    function recalcRow(inputElem) {
+        let tr = inputElem.closest("tr");
+        let internal = parseFloat(tr.querySelector(".internal-val").value) || 0;
+        let external = parseFloat(tr.querySelector(".external-val").value) || 0;
+        let practical = parseFloat(tr.querySelector(".practical-val").value) || 0;
+        let maxMarks = parseFloat(tr.querySelector(".max-val").value) || 100;
+
+        let total = internal + external + practical;
+        tr.querySelector(".total-cell").innerText = total.toFixed(2);
+
+        let pct = (total / maxMarks) * 100;
+        let grade = "F";
+        let badgeClass = "bg-danger";
+
+        if (pct >= 90) { grade = "A+"; badgeClass = "bg-success"; }
+        else if (pct >= 80) { grade = "A"; badgeClass = "bg-success"; }
+        else if (pct >= 70) { grade = "B+"; badgeClass = "bg-primary"; }
+        else if (pct >= 60) { grade = "B"; badgeClass = "bg-primary"; }
+        else if (pct >= 50) { grade = "C"; badgeClass = "bg-info text-dark"; }
+        else if (pct >= 40) { grade = "D"; badgeClass = "bg-warning text-dark"; }
+
+        tr.querySelector(".grade-cell").innerHTML = `<span class="badge ${badgeClass}">${grade}</span>`;
+    }
+</script>
+{% endblock %}

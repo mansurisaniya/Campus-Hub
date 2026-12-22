@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Faculty Teaching Schedule – CampusHub Portal{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-2">Faculty Desk</span>
+        <h1 class="display-5 fw-bold mb-2">Teaching Schedule & Timetable</h1>
+        <p class="lead text-light opacity-75 mb-0">View your assigned daily lectures, room locations, and weekly class slots.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Today's Schedule Banner Card -->
+        <div class="card card-custom p-4 bg-white mb-4 border-top border-warning border-4 shadow-sm">
+            <h4 class="fw-bold mb-3 text-dark"><i class="bi bi-calendar-event text-warning me-2"></i> Today's Teaching Schedule ({{ today_name }})</h4>
+            {% if todays_classes %}
+                <div class="row g-3">
+                    {% for item in todays_classes %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge bg-primary-subtle text-primary font-monospace">{{ item.subject.code }}</span>
+                                <span class="badge bg-white text-dark border"><i class="bi bi-geo-alt text-primary me-1"></i> {{ item.room }}</span>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-1">{{ item.subject.name }}</h6>
+                            <div class="small text-muted"><i class="bi bi-clock me-1 text-warning"></i> {{ item.start_time|time:"h:i A" }} – {{ item.end_time|time:"h:i A" }}</div>
+                            <div class="fs-7 text-secondary mt-1">Program: {{ item.program.code }} (Sem {{ item.semester }})</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No lectures scheduled for today ({{ today_name }}).</p>
+            {% endif %}
+        </div>
+
+        <!-- Weekly Timetable Tabs -->
+        <h4 class="fw-bold mb-3 text-dark">Complete Weekly Schedule</h4>
+        
+        <ul class="nav nav-pills mb-4 gap-2 justify-content-center" id="facultyTimetableDaysTab" role="tablist">
+            {% for day, classes in timetable_by_day.items %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold px-3.5 py-2 {% if day == today_name %}active{% endif %}" id="fac-day-{{ day }}-tab" data-bs-toggle="pill" data-bs-target="#fac-day-{{ day }}" type="button" role="tab">
+                        {{ day }}
+                    </button>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="facultyTimetableDaysTabContent">
+            {% for day, classes in timetable_by_day.items %}
+                <div class="tab-pane fade {% if day == today_name %}show active{% endif %}" id="fac-day-{{ day }}" role="tabpanel">
+                    {% if classes %}
+                        <div class="row g-4">
+                            {% for item in classes %}
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card card-custom p-4 bg-white h-100">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <span class="badge bg-primary-subtle text-primary font-monospace fs-7">{{ item.subject.code }}</span>
+                                        <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt me-1 text-primary"></i> {{ item.room }}</span>
+                                    </div>
+
+                                    <h5 class="fw-bold text-dark mb-2">{{ item.subject.name }}</h5>
+                                    
+                                    <div class="d-flex align-items-center gap-2 text-muted small mb-3">
+                                        <i class="bi bi-clock text-warning"></i>
+                                        <span class="fw-bold text-dark">{{ item.start_time|time:"h:i A" }} – {{ item.end_time|time:"h:i A" }}</span>
+                                    </div>
+
+                                    <div class="pt-2 border-top small text-muted">
+                                        Program: <strong>{{ item.program.name }}</strong> (Sem {{ item.semester }})
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="card card-custom p-5 text-center bg-white my-3">
+                            <i class="bi bi-calendar-minus text-muted display-4 mb-2"></i>
+                            <h5 class="fw-bold text-dark">No Lectures on {{ day }}</h5>
+                            <p class="text-muted small mb-0">No assigned classes for this day.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

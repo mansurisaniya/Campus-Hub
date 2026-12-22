@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Grievances & Complaints – CampusHub Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header Banner -->
+<section class="page-header-banner">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge bg-warning text-dark fw-bold px-3 py-1.5 rounded-pill mb-2">
+                    <i class="bi bi-shield-check me-1"></i> Student Grievance & Complaint System
+                </span>
+                <h1 class="display-5 fw-bold mb-2">My Complaints & Issues</h1>
+                <p class="lead text-light opacity-75 mb-0">
+                    Report university-related academic or infrastructure problems and track resolution progress transparently.
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{% url 'grievances:student_create' %}" class="btn btn-warning fw-bold px-4 shadow-sm">
+                    <i class="bi bi-plus-circle-fill me-1"></i> Lodge New Complaint
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Quick Metrics -->
+        <div class="row g-4 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-primary border-4 shadow-sm">
+                    <div class="text-muted fs-7">Total Lodged</div>
+                    <div class="fw-extrabold text-primary fs-2 mt-1">{{ stats.total }}</div>
+                    <a href="{% url 'grievances:student_dashboard' %}" class="small text-muted text-decoration-none">All records</a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-warning border-4 shadow-sm">
+                    <div class="text-muted fs-7">Pending Review</div>
+                    <div class="fw-extrabold text-warning fs-2 mt-1">{{ stats.pending }}</div>
+                    <a href="?status=Submitted" class="small text-warning text-decoration-none">Awaiting action</a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-info border-4 shadow-sm">
+                    <div class="text-muted fs-7">In Progress</div>
+                    <div class="fw-extrabold text-info fs-2 mt-1">{{ stats.in_progress }}</div>
+                    <a href="?status=In Progress" class="small text-info text-decoration-none">Under resolution</a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-success border-4 shadow-sm">
+                    <div class="text-muted fs-7">Resolved / Closed</div>
+                    <div class="fw-extrabold text-success fs-2 mt-1">{{ stats.resolved }}</div>
+                    <a href="?status=Resolved" class="small text-success text-decoration-none">Closed matters</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <h4 class="fw-bold text-dark mb-0">My Complaint Records</h4>
+            <div class="d-flex gap-2">
+                <a href="{% url 'grievances:student_dashboard' %}" class="btn btn-sm {% if not selected_status %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+                <a href="?status=Submitted" class="btn btn-sm {% if selected_status == 'Submitted' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Submitted</a>
+                <a href="?status=In Progress" class="btn btn-sm {% if selected_status == 'In Progress' %}btn-primary{% else %}btn-outline-secondary{% endif %}">In Progress</a>
+                <a href="?status=Resolved" class="btn btn-sm {% if selected_status == 'Resolved' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Resolved</a>
+            </div>
+        </div>
+
+        <!-- Complaints Cards List -->
+        {% if complaints %}
+            <div class="row g-4 mb-4">
+                {% for comp in complaints %}
+                <div class="col-lg-6">
+                    <div class="card card-custom h-100 p-4 bg-white shadow-sm border-start border-4 
+                        {% if comp.status == 'Resolved' or comp.status == 'Closed' %}border-success
+                        {% elif comp.status == 'In Progress' or comp.status == 'Assigned' %}border-info
+                        {% elif comp.status == 'More Information Required' %}border-warning
+                        {% elif comp.status == 'Rejected' %}border-danger
+                        {% else %}border-primary{% endif %}">
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="font-monospace fw-bold text-primary">{{ comp.complaint_number }}</span>
+                            <span class="badge 
+                                {% if comp.status == 'Resolved' or comp.status == 'Closed' %}bg-success-subtle text-success border border-success
+                                {% elif comp.status == 'In Progress' or comp.status == 'Assigned' %}bg-info-subtle text-info border border-info
+                                {% elif comp.status == 'More Information Required' %}bg-warning-subtle text-dark border border-warning
+                                {% elif comp.status == 'Rejected' %}bg-danger-subtle text-danger border border-danger
+                                {% else %}bg-primary-subtle text-primary border border-primary{% endif %} px-2.5 py-1">
+                                {{ comp.status }}
+                            </span>
+                        </div>
+
+                        <h5 class="fw-bold text-dark mb-2">
+                            <a href="{% url 'grievances:student_detail' comp.complaint_number %}" class="text-dark text-decoration-none hover-primary">
+                                {{ comp.subject }}
+                            </a>
+                        </h5>
+
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="badge bg-light text-dark border"><i class="bi bi-tag me-1"></i> {{ comp.category.name }}</span>
+                            <span class="badge bg-light text-muted border">{{ comp.issue_type.name }}</span>
+                            <span class="badge bg-light text-muted border"><i class="bi bi-geo-alt me-1"></i> {{ comp.location }}</span>
+                        </div>
+
+                        <p class="text-muted small mb-3 flex-grow-1">
+                            {{ comp.description|truncatewords:25 }}
+                        </p>
+
+                        {% if comp.status == 'More Information Required' %}
+                            <div class="alert alert-warning py-2 px-3 small mb-3">
+                                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                <strong>Action Needed:</strong> The committee requested additional information. Please click below to respond.
+                            </div>
+                        {% endif %}
+
+                        <div class="pt-2 border-top d-flex justify-content-between align-items-center small text-muted">
+                            <div>
+                                <i class="bi bi-calendar3 me-1"></i> Lodged: {{ comp.created_at|date:"M d, Y" }}
+                            </div>
+                            <a href="{% url 'grievances:student_detail' comp.complaint_number %}" class="btn btn-outline-primary btn-sm fw-semibold">
+                                View Details & Track <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if complaints.has_other_pages %}
+            <nav aria-label="Complaints pagination" class="d-flex justify-content-center">
+                <ul class="pagination pagination-custom">
+                    {% if complaints.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ complaints.previous_page_number }}&status={{ selected_status }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    {% for p in complaints.paginator.page_range %}
+                        <li class="page-item {% if complaints.number == p %}active{% endif %}">
+                            <a class="page-link" href="?page={{ p }}&status={{ selected_status }}">{{ p }}</a>
+                        </li>
+                    {% endfor %}
+                    {% if complaints.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ complaints.next_page_number }}&status={{ selected_status }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+        {% else %}
+            <div class="card card-custom p-5 text-center bg-white shadow-sm">
+                <i class="bi bi-shield-check fs-1 text-success mb-3"></i>
+                <h4 class="fw-bold text-dark">No Grievances Recorded</h4>
+                <p class="text-muted mb-4">You currently have no recorded complaints or issues under this filter.</p>
+                <a href="{% url 'grievances:student_create' %}" class="btn btn-primary fw-semibold mx-auto">
+                    <i class="bi bi-plus-circle me-1"></i> Report a Problem
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

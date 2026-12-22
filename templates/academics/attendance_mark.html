@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static academic_tags %}
+
+{% block title %}Mark Attendance – CampusHub Portal{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-2">Faculty Management</span>
+        <h1 class="display-5 fw-bold mb-2">Mark Student Attendance</h1>
+        <p class="lead text-light opacity-75 mb-0">Record lecture attendance for enrolled students in your assigned subjects.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Subject & Date Selection Bar -->
+        <div class="filter-bar">
+            <form method="get" action="{% url 'academics:mark_attendance' %}" class="row g-3 align-items-center">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Select Subject <span class="text-danger">*</span></label>
+                    <select name="subject" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Choose Assigned Subject --</option>
+                        {% for sub in assigned_subjects %}
+                            <option value="{{ sub.pk }}" {% if selected_subject.pk == sub.pk %}selected{% endif %}>
+                                {{ sub.code }} - {{ sub.name }} (Sem {{ sub.semester }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Lecture Date <span class="text-danger">*</span></label>
+                    <input type="date" name="date" class="form-control" value="{{ selected_date_str }}" onchange="this.form.submit()">
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold mt-4">
+                        <i class="bi bi-person-check me-1"></i> Load Roster
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {% if selected_subject %}
+            {% if enrolled_students %}
+                <form method="post" action="{% url 'academics:mark_attendance' %}?subject={{ selected_subject.pk }}&date={{ selected_date_str }}">
+                    {% csrf_token %}
+
+                    <div class="card card-custom p-4 bg-white shadow-sm mb-4">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                            <div>
+                                <h4 class="fw-bold mb-1 text-dark">{{ selected_subject.name }} ({{ selected_subject.code }})</h4>
+                                <p class="text-muted small mb-0">Date: <strong class="text-dark">{{ selected_date_str }}</strong> &bull; Total Enrolled Students: <strong class="text-dark">{{ enrolled_students|length }}</strong></p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-outline-success btn-sm fw-semibold" onclick="markAll('Present')">
+                                    <i class="bi bi-check-all me-1"></i> Mark All Present
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm fw-semibold" onclick="markAll('Absent')">
+                                    <i class="bi bi-x-circle me-1"></i> Mark All Absent
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover table-custom border mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Student Name</th>
+                                        <th class="text-center">Attendance Status</th>
+                                        <th>Optional Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in enrolled_students %}
+                                        {% with existing=existing_attendance|get_item:student.pk %}
+                                        <tr>
+                                            <td class="font-monospace fw-bold text-primary">{{ student.student_id }}</td>
+                                            <td class="fw-semibold text-dark">{{ student.user.get_full_name|default:student.user.username }}</td>
+                                            <td class="text-center">
+                                                <div class="btn-group" role="group" aria-label="Status {{ student.pk }}">
+                                                    <input type="radio" class="btn-check status-radio-present" name="status_{{ student.pk }}" id="pres_{{ student.pk }}" value="Present" {% if not existing or existing.status == 'Present' %}checked{% endif %}>
+                                                    <label class="btn btn-outline-success btn-sm fw-semibold" for="pres_{{ student.pk }}">Present</label>
+
+                                                    <input type="radio" class="btn-check status-radio-absent" name="status_{{ student.pk }}" id="abs_{{ student.pk }}" value="Absent" {% if existing and existing.status == 'Absent' %}checked{% endif %}>
+                                                    <label class="btn btn-outline-danger btn-sm fw-semibold" for="abs_{{ student.pk }}">Absent</label>
+
+                                                    <input type="radio" class="btn-check status-radio-late" name="status_{{ student.pk }}" id="late_{{ student.pk }}" value="Late" {% if existing and existing.status == 'Late' %}checked{% endif %}>
+                                                    <label class="btn btn-outline-warning btn-sm fw-semibold" for="late_{{ student.pk }}">Late</label>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="text" name="remarks_{{ student.pk }}" class="form-control form-control-sm" placeholder="Remarks..." value="{{ existing.remarks|default:'' }}">
+                                            </td>
+                                        </tr>
+                                        {% endwith %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary btn-lg fw-semibold px-5 shadow-sm">
+                                <i class="bi bi-save me-2"></i> Save Attendance Records
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            {% else %}
+                <div class="card card-custom p-5 text-center my-4 bg-white">
+                    <i class="bi bi-people-fill text-muted display-4 mb-3"></i>
+                    <h4 class="fw-bold">No Students Enrolled</h4>
+                    <p class="text-muted mb-0">No active student enrollments found for {{ selected_subject.name }}.</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="card card-custom p-5 text-center my-4 bg-white">
+                <i class="bi bi-journal-check text-primary display-4 mb-3"></i>
+                <h4 class="fw-bold">Select Subject to Mark Attendance</h4>
+                <p class="text-muted mb-0">Choose an assigned course subject and lecture date from the selector above to load the student class list.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function markAll(status) {
+    if (status === 'Present') {
+        document.querySelectorAll('.status-radio-present').forEach(el => el.checked = true);
+    } else if (status === 'Absent') {
+        document.querySelectorAll('.status-radio-absent').forEach(el => el.checked = true);
+    }
+}
+</script>
+{% endblock %}

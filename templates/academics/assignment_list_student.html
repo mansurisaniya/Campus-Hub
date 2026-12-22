@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Assignments – CampusHub Portal{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <span class="badge bg-info text-dark fw-bold px-3 py-1 rounded-pill mb-2">Student Desk</span>
+        <h1 class="display-5 fw-bold mb-2">My Course Assignments</h1>
+        <p class="lead text-light opacity-75 mb-0">View assigned coursework, submit files before deadline, and check evaluation marks.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        {% if assignment_items %}
+            <div class="row g-4">
+                {% for item in assignment_items %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-custom h-100 p-4 bg-white d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="badge bg-primary-subtle text-primary font-monospace">{{ item.assignment.subject.code }}</span>
+                                {% if item.submission %}
+                                    {% if item.submission.status == 'Evaluated' %}
+                                        <span class="badge bg-success-subtle text-success border"><i class="bi bi-check-circle me-1"></i> Evaluated ({{ item.submission.marks }}/{{ item.assignment.max_marks }})</span>
+                                    {% elif item.submission.status == 'Late' %}
+                                        <span class="badge bg-warning-subtle text-warning border"><i class="bi bi-clock-history me-1"></i> Late Submission</span>
+                                    {% else %}
+                                        <span class="badge bg-info-subtle text-info border"><i class="bi bi-file-earmark-check me-1"></i> Submitted</span>
+                                    {% endif %}
+                                {% elif item.is_overdue %}
+                                    <span class="badge bg-danger-subtle text-danger border"><i class="bi bi-exclamation-triangle me-1"></i> Overdue</span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary border">Pending</span>
+                                {% endif %}
+                            </div>
+
+                            <h5 class="fw-bold text-dark mb-2">{{ item.assignment.title }}</h5>
+                            <p class="small text-muted mb-2"><i class="bi bi-person me-1 text-primary"></i> Faculty: {{ item.assignment.faculty.user.get_full_name }}</p>
+                            <p class="small text-muted mb-3">{{ item.assignment.description|truncatewords:15 }}</p>
+                        </div>
+
+                        <div>
+                            <div class="bg-light p-2.5 rounded-3 mb-3 border small">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-muted">Deadline:</span>
+                                    <span class="fw-bold {% if item.is_overdue %}text-danger{% else %}text-dark{% endif %}">{{ item.assignment.deadline|date:"d M Y, h:i A" }}</span>
+                                </div>
+                                {% if item.submission and item.submission.feedback %}
+                                    <div class="mt-2 text-success border-top pt-1">
+                                        <strong>Feedback:</strong> {{ item.submission.feedback }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <a href="{% url 'academics:submit_assignment' item.assignment.pk %}" class="btn {% if item.submission %}btn-outline-primary{% else %}btn-primary{% endif %} w-100 fw-semibold">
+                                {% if item.submission %}View / Update Submission{% else %}Submit Assignment <i class="bi bi-upload ms-1"></i>{% endif %}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card card-custom p-5 text-center my-4 bg-white">
+                <i class="bi bi-journal-check text-muted display-4 mb-3"></i>
+                <h4 class="fw-bold">No Pending Assignments</h4>
+                <p class="text-muted mb-0">No active assignments have been posted for your enrolled subjects yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

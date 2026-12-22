@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Examinations Management | CampusHub Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb & Header -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Admin Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Examinations Management</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-journal-check text-warning me-2"></i>Examinations Management</h2>
+            <p class="text-muted mb-0">Configure, schedule, and oversee university examinations across all academic programs</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'academics:admin_examination_create' %}" class="btn btn-primary shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Create New Examination
+            </a>
+            <a href="{% url 'academics:admin_result_approval' %}" class="btn btn-outline-success shadow-sm">
+                <i class="bi bi-check-circle me-1"></i> Result Approvals
+            </a>
+        </div>
+    </div>
+
+    <!-- Admin Examination Stats Header Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm bg-white p-3 border-start border-4 border-primary h-100">
+                <span class="text-muted small text-uppercase fw-bold">Total Examinations</span>
+                <h2 class="fw-extrabold mb-0 text-primary mt-1">{{ total_exams }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm bg-white p-3 border-start border-4 border-warning h-100">
+                <span class="text-muted small text-uppercase fw-bold">Ongoing Exams</span>
+                <h2 class="fw-extrabold mb-0 text-warning mt-1">{{ ongoing_exams }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm bg-white p-3 border-start border-4 border-info h-100">
+                <span class="text-muted small text-uppercase fw-bold">Completed Exams</span>
+                <h2 class="fw-extrabold mb-0 text-info mt-1">{{ completed_exams }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm bg-white p-3 border-start border-4 border-success h-100">
+                <span class="text-muted small text-uppercase fw-bold">Results Published</span>
+                <h2 class="fw-extrabold mb-0 text-success mt-1">{{ published_results }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters & Search Bar -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+            <form method="get" class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search by exam name or year...">
+                </div>
+                <div class="col-md-3">
+                    <select name="program" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Filter by Program --</option>
+                        {% for prog in programs %}
+                        <option value="{{ prog.id }}" {% if selected_program == prog.id|stringformat:"i" %}selected{% endif %}>{{ prog.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Filter Status --</option>
+                        <option value="Upcoming" {% if status_filter == 'Upcoming' %}selected{% endif %}>Upcoming</option>
+                        <option value="Ongoing" {% if status_filter == 'Ongoing' %}selected{% endif %}>Ongoing</option>
+                        <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+                        <option value="Results Published" {% if status_filter == 'Results Published' %}selected{% endif %}>Results Published</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i> Filter</button>
+                    <a href="{% url 'academics:admin_examinations' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i></a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Examinations Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-body py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-list-ul text-primary me-2"></i>Examinations Registry</h5>
+            <span class="badge bg-secondary">{{ examinations.count }} Examinations</span>
+        </div>
+        <div class="card-body p-0">
+            {% if examinations %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Examination Name</th>
+                            <th>Program & Semester</th>
+                            <th>Type</th>
+                            <th>Dates</th>
+                            <th>Status</th>
+                            <th>Publish Date</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in examinations %}
+                        <tr>
+                            <td>
+                                <strong class="text-dark">{{ exam.name }}</strong>
+                                <br><small class="text-muted">Academic Year: {{ exam.academic_year }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary me-1">{{ exam.program.code }}</span>
+                                Sem {{ exam.semester }}
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ exam.examination_type }}</span></td>
+                            <td>
+                                <small><i class="bi bi-calendar-event me-1"></i>{{ exam.start_date|date:"M d" }} - {{ exam.end_date|date:"M d, Y" }}</small>
+                            </td>
+                            <td>
+                                <span class="badge {% if exam.status == 'Upcoming' %}bg-primary{% elif exam.status == 'Ongoing' %}bg-warning text-dark{% elif exam.status == 'Results Published' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ exam.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ exam.result_publish_date|date:"M d, Y"|default:"Not Set" }}</small>
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'academics:admin_exam_schedule' examination_id=exam.id %}" class="btn btn-sm btn-outline-info me-1" title="Manage Schedule Timetable">
+                                    <i class="bi bi-clock me-1"></i> Timetable
+                                </a>
+                                <a href="{% url 'academics:admin_examination_edit' pk=exam.id %}" class="btn btn-sm btn-outline-primary" title="Edit Examination">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                No examination records found. Click <strong>Create New Examination</strong> to define one.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

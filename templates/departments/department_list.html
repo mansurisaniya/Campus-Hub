@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Academic Departments – CampusHub Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header-banner">
+    <div class="container">
+        <span class="badge bg-primary px-3 py-2 rounded-pill mb-2">Institutional Structure</span>
+        <h1 class="display-5 fw-bold mb-2">Academic Departments</h1>
+        <p class="lead text-light opacity-75 mb-0">Explore our specialized schools and academic faculties across the university.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Search & Filter Bar -->
+        <div class="filter-bar">
+            <form method="get" action="{% url 'departments:department_list' %}" class="row g-3 align-items-center">
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="q" class="form-control" placeholder="Search by department name, code, or keyword..." value="{{ query }}">
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-filter me-1"></i> Search
+                    </button>
+                    {% if query %}
+                        <a href="{% url 'departments:department_list' %}" class="btn btn-outline-secondary fw-semibold">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Departments Grid -->
+        {% if departments %}
+            <div class="row g-4">
+                {% for dept in departments %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-custom h-100 p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="badge bg-primary-subtle text-primary fw-bold font-monospace px-2.5 py-1 rounded fs-7">
+                                {{ dept.code }}
+                            </span>
+                            <span class="small text-muted fw-medium">Est. {{ dept.established_year }}</span>
+                        </div>
+                        <h4 class="fw-bold mb-2 text-dark">{{ dept.name }}</h4>
+                        <p class="text-muted small mb-4 flex-grow-1">{{ dept.description|truncatewords:24 }}</p>
+                        
+                        <div class="bg-light p-3 rounded-3 mb-3 d-flex justify-content-around text-center border">
+                            <div>
+                                <div class="fw-bold text-dark fs-5">{{ dept.program_count }}</div>
+                                <div class="small text-muted fs-7">Programs</div>
+                            </div>
+                            <div class="border-end"></div>
+                            <div>
+                                <div class="fw-bold text-dark fs-5">{{ dept.faculty_count }}</div>
+                                <div class="small text-muted fs-7">Faculty</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span class="small text-muted"><i class="bi bi-geo-alt me-1 text-primary"></i> {{ dept.location|default:"Main Campus" }}</span>
+                            <a href="{% url 'departments:department_detail' dept.pk %}" class="btn btn-outline-primary btn-sm fw-semibold">
+                                View Department <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card card-custom p-5 text-center my-4">
+                <i class="bi bi-building-exclamation text-muted display-4 mb-3"></i>
+                <h4 class="fw-bold">No Departments Found</h4>
+                <p class="text-muted">No academic departments matched your search query "{{ query }}".</p>
+                <div>
+                    <a href="{% url 'departments:department_list' %}" class="btn btn-primary fw-semibold">Clear Search</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

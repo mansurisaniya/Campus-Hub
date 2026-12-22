@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ program.name }} – CampusHub Portal{% endblock %}
+
+{% block content %}
+<!-- Header Banner -->
+<section class="page-header-banner">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-info text-dark font-monospace fw-bold px-3 py-1 rounded-pill">{{ program.code }}</span>
+                    <span class="badge bg-light text-dark fw-bold px-3 py-1 rounded-pill">{{ program.get_degree_type_display }}</span>
+                </div>
+                <h1 class="display-5 fw-bold mb-2">{{ program.name }}</h1>
+                <p class="lead text-light opacity-75 mb-0">
+                    <i class="bi bi-building me-1"></i> Department of {{ program.department.name }}
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'academics:program_list' %}" class="btn btn-outline-light fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Programs
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Program Overview -->
+                <div class="card card-custom p-4 p-md-5 mb-4 bg-white">
+                    <h4 class="fw-bold mb-3 text-dark"><i class="bi bi-file-text text-primary me-2"></i> Program Overview</h4>
+                    <p class="text-muted leading-relaxed mb-4">{{ program.description }}</p>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <h6 class="fw-bold text-dark mb-1"><i class="bi bi-check2-square text-success me-1"></i> Eligibility Criteria</h6>
+                                <p class="small text-muted mb-0">{{ program.eligibility }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <h6 class="fw-bold text-dark mb-1"><i class="bi bi-briefcase text-info me-1"></i> Career Prospects</h6>
+                                <p class="small text-muted mb-0">{{ program.career_opportunities|default:"Software Development, System Architecture, Academic Research." }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-secondary d-flex align-items-center gap-3 mb-0" role="alert">
+                        <i class="bi bi-info-circle-fill fs-4 text-primary"></i>
+                        <div>
+                            <span class="fw-bold text-dark">Online Admissions:</span>
+                            <span class="badge-future ms-2">Admissions module coming in future phase</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Semester-wise Subject Curriculum -->
+                <div class="card card-custom p-4 p-md-5 bg-white">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-journal-text text-primary me-2"></i> Course Curriculum</h4>
+                        <span class="badge bg-primary rounded-pill px-3">{{ total_subjects }} Subjects Total</span>
+                    </div>
+
+                    {% if subjects_by_semester %}
+                        <!-- Semester Nav Tabs -->
+                        <ul class="nav nav-pills mb-4 gap-2" id="semesterTabs" role="tablist">
+                            {% for semester, subject_list in subjects_by_semester %}
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link fw-bold px-3 py-2 {% if forloop.first %}active{% endif %}" id="sem-{{ semester }}-tab" data-bs-toggle="pill" data-bs-target="#sem-{{ semester }}" type="button" role="tab">
+                                        Semester {{ semester }}
+                                    </button>
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        <!-- Tab Content -->
+                        <div class="tab-content" id="semesterTabsContent">
+                            {% for semester, subject_list in subjects_by_semester %}
+                                <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" id="sem-{{ semester }}" role="tabpanel">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover table-custom border">
+                                            <thead>
+                                                <tr>
+                                                    <th>Code</th>
+                                                    <th>Subject Title</th>
+                                                    <th>Credits</th>
+                                                    <th>Semester</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for sub in subject_list %}
+                                                    <tr>
+                                                        <td class="font-monospace fw-bold text-primary">{{ sub.code }}</td>
+                                                        <td class="fw-semibold">{{ sub.name }}</td>
+                                                        <td><span class="badge bg-light text-dark border">{{ sub.credits }} Credits</span></td>
+                                                        <td>Semester {{ sub.semester }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No subject curriculum logged for this program yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sidebar Info -->
+            <div class="col-lg-4">
+                <!-- Program Key Facts -->
+                <div class="card card-custom p-4 mb-4 bg-white">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-list-check text-primary me-2"></i> Program Details</h5>
+                    
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Degree Type:</span>
+                        <span class="fw-bold text-dark">{{ program.get_degree_type_display }}</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Duration:</span>
+                        <span class="fw-bold text-dark">{{ program.duration }}</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Annual Tuition Fee:</span>
+                        <span class="fw-bold text-success">₹{{ program.fees }}</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Annual Student Intake:</span>
+                        <span class="fw-bold text-dark">{{ program.intake }} Seats</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between py-2">
+                        <span class="text-muted">Department:</span>
+                        <a href="{% url 'departments:department_detail' program.department.pk %}" class="fw-bold text-primary text-decoration-none">{{ program.department.code }}</a>
+                    </div>
+                </div>
+
+                <!-- Program Faculty -->
+                <div class="card card-custom p-4 bg-white">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-people text-primary me-2"></i> Department Faculty</h5>
+                    {% if faculty_members %}
+                        <div class="list-group list-group-flush">
+                            {% for fac in faculty_members %}
+                            <a href="{% url 'accounts:faculty_detail' fac.pk %}" class="list-group-item list-group-item-action px-0 d-flex align-items-center gap-3">
+                                <div class="avatar-circle bg-light text-primary rounded-circle px-2.5 py-1.5 fs-6 border">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark small">{{ fac.user.get_full_name|default:fac.user.username }}</div>
+                                    <div class="text-muted fs-7">{{ fac.designation }}</div>
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="small text-muted mb-0">No faculty members listed for this program yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

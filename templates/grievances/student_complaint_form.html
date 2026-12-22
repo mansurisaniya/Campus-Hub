@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Lodge Student Grievance / Complaint – CampusHub{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <span class="badge bg-warning text-dark fw-bold px-3 py-1.5 rounded-pill mb-2">Student Advocacy & Resolution</span>
+        <h1 class="display-5 fw-bold mb-2">Lodge a Problem or Grievance</h1>
+        <p class="lead text-light opacity-75 mb-0">Constructive feedback and reporting helps maintain academic excellence and campus facility quality.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+
+                <!-- Confidentiality Policy Card -->
+                <div class="card card-custom p-4 bg-white shadow-sm mb-4 border-start border-primary border-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-shield-check fs-2 text-primary"></i>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-1">Privacy & Fair Redressal Policy</h5>
+                            <p class="small text-muted mb-0">
+                                CampusHub guarantees fair evaluation without academic retaliation. You may choose the 
+                                <strong>Anonymous to Assigned Operational Staff</strong> option if you prefer that technicians 
+                                or operational staff do not view your name. The university Grievance Committee retains 
+                                administrative identity for audit and communication purposes.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DUPLICATE DETECTION WARNING BANNER -->
+                {% if duplicate_warning_complaint %}
+                    <div class="card card-custom p-4 bg-white shadow-sm mb-4 border-start border-warning border-4">
+                        <div class="d-flex align-items-start gap-3">
+                            <i class="bi bi-exclamation-triangle-fill fs-2 text-warning"></i>
+                            <div class="flex-grow-1">
+                                <h5 class="fw-bold text-dark mb-1">Potential Duplicate Report Detected</h5>
+                                <p class="text-muted small mb-3">
+                                    You already have an unresolved complaint filed for <strong>{{ duplicate_warning_complaint.issue_type.name }}</strong> 
+                                    at <strong>{{ duplicate_warning_complaint.location }}</strong> (Ref: 
+                                    <span class="font-monospace text-primary fw-bold">{{ duplicate_warning_complaint.complaint_number }}</span>, 
+                                    Status: <span class="badge bg-primary-subtle text-primary">{{ duplicate_warning_complaint.status }}</span>).
+                                </p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{% url 'grievances:student_detail' duplicate_warning_complaint.complaint_number %}" class="btn btn-outline-primary btn-sm fw-semibold" target="_blank">
+                                        <i class="bi bi-eye me-1"></i> View Existing Complaint
+                                    </a>
+                                    <button type="button" class="btn btn-warning btn-sm fw-bold" onclick="document.getElementById('id_confirm_duplicate').value='True'; document.getElementById('complaintForm').submit();">
+                                        <i class="bi bi-send-check me-1"></i> Proceed & Submit Anyway
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Main Form Card -->
+                <div class="card card-custom p-4 p-md-5 bg-white shadow-sm">
+                    <form method="post" enctype="multipart/form-data" id="complaintForm" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Hidden confirm duplicate input -->
+                        <input type="hidden" name="confirm_duplicate" id="id_confirm_duplicate" value="{% if duplicate_warning_complaint %}True{% else %}False{% endif %}">
+
+                        {% if form.errors %}
+                            <div class="alert alert-danger mb-4">
+                                <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> Please resolve the following errors:</h6>
+                                <ul class="mb-0 small ps-3">
+                                    {% for field in form %}
+                                        {% for error in field.errors %}
+                                            <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                    {% for error in form.non_field_errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Complaint Category <span class="text-danger">*</span></label>
+                                {{ form.category }}
+                                <div class="form-text">Choose the institutional area related to your issue.</div>
+                                {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Issue Type <span class="text-danger">*</span></label>
+                                {{ form.issue_type }}
+                                <div class="form-text">Specific sub-issue classification.</div>
+                                {% if form.issue_type.errors %}<div class="text-danger small mt-1">{{ form.issue_type.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Specific Location <span class="text-danger">*</span></label>
+                                {{ form.location }}
+                                <div class="form-text">e.g. "Tech Block, 2nd Floor, Room 204" or "Central Library Reading Hall"</div>
+                                {% if form.location.errors %}<div class="text-danger small mt-1">{{ form.location.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Responsible Department / Unit (Optional)</label>
+                                {{ form.department }}
+                                <div class="form-text">Select department if known or leave blank for central committee triage.</div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold">Subject / Headline <span class="text-danger">*</span></label>
+                                {{ form.subject }}
+                                {% if form.subject.errors %}<div class="text-danger small mt-1">{{ form.subject.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Incident Date <span class="text-danger">*</span></label>
+                                {{ form.incident_date }}
+                                <div class="form-text">When did this issue occur?</div>
+                                {% if form.incident_date.errors %}<div class="text-danger small mt-1">{{ form.incident_date.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Detailed Description <span class="text-danger">*</span></label>
+                            {{ form.description }}
+                            <div class="d-flex justify-content-between form-text">
+                                <span>Please be constructive and factual (minimum 20 characters, maximum 1000 characters).</span>
+                                <span id="charCount" class="text-muted font-monospace">0 / 1000</span>
+                            </div>
+                            {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                        </div>
+
+
+
+                        <!-- Anonymity Option -->
+                        <div class="p-3 bg-light rounded-3 border mb-4">
+                            <div class="form-check">
+                                {{ form.is_anonymous_to_assigned_staff }}
+                                <label class="form-check-label fw-semibold text-dark" for="{{ form.is_anonymous_to_assigned_staff.id_for_label }}">
+                                    Mask my identity from assigned operational staff
+                                </label>
+                            </div>
+                            <div class="form-text ms-4">
+                                Your name will be hidden from staff and faculty assigned to fix this issue. The university 
+                                grievance administrator retains your student identity to prevent system abuse and provide updates.
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <a href="{% url 'grievances:student_dashboard' %}" class="btn btn-outline-secondary fw-semibold">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold px-4 shadow-sm">
+                                <i class="bi bi-send-fill me-1"></i> Submit Grievance
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Dynamic IssueTypes dropdown script & character counter -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const catSelect = document.getElementById('id_complaint_category');
+    const issueSelect = document.getElementById('id_complaint_issue_type');
+    const descTextarea = document.getElementById('id_description');
+    const charCount = document.getElementById('charCount');
+
+    // Initialize Issue Type dropdown as disabled with placeholder
+    if (issueSelect) {
+        issueSelect.disabled = true;
+        issueSelect.innerHTML = '<option value="">Select a category first</option>';
+    }
+
+    // Dynamic IssueTypes filtering per selected category
+    if (catSelect && issueSelect) {
+        catSelect.addEventListener('change', function() {
+            const catId = this.value;
+            // Reset dropdown
+            issueSelect.disabled = true;
+            issueSelect.innerHTML = '<option value="">Loading...</option>';
+            if (!catId) {
+                issueSelect.innerHTML = '<option value="">Select a category first</option>';
+                return;
+            }
+            fetch(`/grievances/api/issue-types/${catId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    issueSelect.innerHTML = '';
+                    data.issue_types.forEach(it => {
+                        const opt = document.createElement('option');
+                        opt.value = it.id;
+                        opt.textContent = it.name + (it.is_safety_related ? ' (Safety Related)' : '');
+                        issueSelect.appendChild(opt);
+                    });
+                    issueSelect.disabled = false;
+                })
+                .catch(err => {
+                    console.error('Error fetching issue types:', err);
+                    issueSelect.innerHTML = '<option value="">Error loading issues</option>';
+                });
+        });
+    }
+
+    // Character counter for description
+    if (descTextarea && charCount) {
+        const updateCount = () => {
+            const len = descTextarea.value.length;
+            charCount.textContent = `${len} / 1000`;
+            if (len < 20 || len > 1000) {
+                charCount.classList.add('text-danger');
+                charCount.classList.remove('text-muted');
+            } else {
+                charCount.classList.remove('text-danger');
+                charCount.classList.add('text-muted');
+            }
+        };
+        descTextarea.addEventListener('input', updateCount);
+        updateCount();
+    }
+});
+</script>
+{% endblock %}

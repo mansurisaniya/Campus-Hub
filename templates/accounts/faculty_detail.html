@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Prof. {{ faculty.user.get_full_name|default:faculty.user.username }} – CampusHub Portal{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="avatar-circle bg-light text-primary rounded-circle p-3 fs-2 border">
+                    <i class="bi bi-person"></i>
+                </div>
+                <div>
+                    <span class="badge bg-warning text-dark font-monospace fw-bold px-3 py-1 rounded-pill mb-1">EMP ID: {{ faculty.employee_id }}</span>
+                    <h1 class="display-6 fw-bold mb-1">{{ faculty.user.get_full_name|default:faculty.user.username }}</h1>
+                    <p class="lead text-light opacity-75 mb-0">{{ faculty.designation }} &bull; {{ faculty.department.name|default:"General Faculty" }}</p>
+                </div>
+            </div>
+            <div>
+                <a href="{% url 'accounts:faculty_directory' %}" class="btn btn-outline-light fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i> Faculty Directory
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Main Bio & Taught Subjects -->
+            <div class="col-lg-8">
+                <div class="card card-custom p-4 p-md-5 mb-4 bg-white">
+                    <h4 class="fw-bold mb-3 text-dark"><i class="bi bi-person-lines-fill text-primary me-2"></i> Professional Bio</h4>
+                    <p class="text-muted leading-relaxed mb-4">{{ faculty.bio|default:"Distinguished faculty member committed to academic research, curriculum development, and student mentorship." }}</p>
+
+                    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-award text-primary me-2"></i> Academic Background</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <span class="text-muted fs-7">Highest Qualification</span>
+                                <div class="fw-bold text-dark">{{ faculty.qualification|default:"Master's / Ph.D." }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <span class="text-muted fs-7">Specialization Field</span>
+                                <div class="fw-bold text-dark">{{ faculty.specialization|default:"Computer Science & Systems" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Taught Subjects -->
+                <div class="card card-custom p-4 p-md-5 bg-white">
+                    <h4 class="fw-bold mb-3 text-dark"><i class="bi bi-journal-check text-primary me-2"></i> Taught Subjects & Modules</h4>
+                    {% if subjects %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-custom border">
+                                <thead>
+                                    <tr>
+                                        <th>Subject Code</th>
+                                        <th>Module Name</th>
+                                        <th>Program</th>
+                                        <th>Semester</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for sub in subjects %}
+                                        <tr>
+                                            <td class="font-monospace fw-bold text-primary">{{ sub.code }}</td>
+                                            <td class="fw-semibold text-dark">{{ sub.name }}</td>
+                                            <td>{{ sub.program.code }}</td>
+                                            <td><span class="badge bg-light text-dark border">Semester {{ sub.semester }}</span></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No course subjects assigned to this faculty member yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sidebar Info -->
+            <div class="col-lg-4">
+                <div class="card card-custom p-4 bg-white mb-4">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-envelope text-primary me-2"></i> Academic Contact Info</h5>
+                    
+                    <p class="mb-2"><i class="bi bi-envelope-at me-2 text-primary"></i> <strong>Email:</strong> {{ faculty.email|default:faculty.user.email }}</p>
+                    <p class="mb-2"><i class="bi bi-telephone me-2 text-primary"></i> <strong>Phone:</strong> {{ faculty.phone|default:"+1 (800) 555-FACULTY" }}</p>
+                    <p class="mb-2"><i class="bi bi-building me-2 text-primary"></i> <strong>Department:</strong> {{ faculty.department.name }}</p>
+                    <p class="mb-0"><i class="bi bi-clock-history me-2 text-primary"></i> <strong>Teaching Exp:</strong> {{ faculty.experience }} Years</p>
+                </div>
+
+                <div class="card card-custom p-4 bg-white">
+                    <h5 class="fw-bold mb-2 text-dark"><i class="bi bi-shield-check text-success me-2"></i> Verification</h5>
+                    <p class="small text-muted mb-0">Faculty account credentials and departmental assignment are verified by system administration.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

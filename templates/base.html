@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CampusHub – Smart University Portal{% endblock %}</title>
+    <meta name="description" content="CampusHub is a modern, unified smart university portal for students, faculty, and university administration.">
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    {% load static %}
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'images/campushub_icon.png' %}">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════
+         NAVIGATION BAR
+         ═══════════════════════════════════════════════════════ -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-campushub sticky-top">
+        <div class="container">
+
+            <!-- ── Brand Logo ── -->
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+                <img src="{% static 'images/campushub_icon.png' %}" alt="CampusHub Logo" width="34" height="34" class="ch-brand-icon" style="width: 34px; height: 34px; border-radius: 8px; object-fit: contain; background: #ffffff; padding: 2px;">
+                <span class="brand-name">CampusHub</span>
+                <span class="brand-badge">Portal</span>
+            </a>
+
+            <!-- ── Mobile Toggle ── -->
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarMain">
+
+                <!-- ══════════════════════════════════════
+                     LEFT SIDE — Public Navigation Links
+                     ══════════════════════════════════════ -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 align-items-lg-center">
+
+                    <!-- Home -->
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="{% url 'core:home' %}">Home</a>
+                    </li>
+
+                    <!-- Academics Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle{% if 'departments' in request.path or 'programs' in request.path or 'faculty' in request.path or 'students' in request.path %} active{% endif %}"
+                           href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Academics
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-pro shadow-lg">
+                            <li><h6 class="dropdown-header">University</h6></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'departments:department_list' %}">
+                                    <i class="bi bi-building me-2 text-primary"></i>Departments
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'academics:program_list' %}">
+                                    <i class="bi bi-journal-text me-2 text-primary"></i>Degree Programs
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'accounts:faculty_directory' %}">
+                                    <i class="bi bi-people me-2 text-primary"></i>Faculty Directory
+                                </a>
+                            </li>
+                            {% if user.is_authenticated %}
+                                {% if user.is_superuser or user.profile.role == 'faculty' or user.profile.role == 'admin' %}
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li><h6 class="dropdown-header">Staff Only</h6></li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'accounts:student_directory' %}">
+                                        <i class="bi bi-person-lines-fill me-2 text-secondary"></i>Student Directory
+                                    </a>
+                                </li>
+                                {% endif %}
+                            {% endif %}
+                        </ul>
+                    </li>
+
+                    <!-- Admissions Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle{% if 'admissions' in request.path %} active{% endif %}"
+                           href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Admissions
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-pro shadow-lg">
+                            <li><h6 class="dropdown-header">Apply</h6></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'admissions:overview' %}">
+                                    <i class="bi bi-mortarboard me-2 text-warning"></i>Overview
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'admissions:apply' %}">
+                                    <i class="bi bi-pencil-square me-2 text-warning"></i>Apply Online
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'admissions:track' %}">
+                                    <i class="bi bi-search me-2 text-warning"></i>Track Application
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Campus Info Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle{% if 'notices' in request.path or 'academic-calendar' in request.path or 'documents' in request.path %} active{% endif %}"
+                           href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Campus Info
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-pro shadow-lg">
+                            <li><h6 class="dropdown-header">Public</h6></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'core:notice_list' %}">
+                                    <i class="bi bi-megaphone me-2 text-info"></i>Notices & Circulars
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'core:academic_calendar' %}">
+                                    <i class="bi bi-calendar-event me-2 text-info"></i>Academic Calendar
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'core:document_list' %}">
+                                    <i class="bi bi-folder2-open me-2 text-info"></i>Document Center
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Events -->
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.app_name == 'events' %} active{% endif %}" href="{% url 'events:event_list' %}">Events</a>
+                    </li>
+<li class="nav-item">
+    <a class="nav-link{% if request.path == '/assistant/' %} active{% endif %}" href="{% url 'campus_assistant:chat' %}">
+        <i class="bi bi-chat-dots me-2" style="color:#0D9488;"></i>Campus Assistant
+    </a>
+</li>
+
+
+                    <!-- About & Contact -->
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.url_name == 'about' %} active{% endif %}" href="{% url 'core:about' %}">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.url_name == 'contact' %} active{% endif %}" href="{% url 'core:contact' %}">Contact</a>
+                    </li>
+
+                </ul>
+
+                <!-- ══════════════════════════════════════
+                     RIGHT SIDE — Auth & User Section
+                     ══════════════════════════════════════ -->
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1 mb-2 mb-lg-0">
+
+                    {% if user.is_authenticated %}
+
+                        <!-- My Portal (Role-based) -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle nav-portal-btn{% if 'examinations' in request.path or 'results' in request.path or 'grievances' in request.path or 'attendance' in request.path or 'assignments' in request.path or 'marks' in request.path %} active{% endif %}"
+                               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-grid-3x3-gap-fill me-1"></i>
+                                {% if user.profile.role == 'student' %}My Portal
+                                {% elif user.profile.role == 'faculty' %}Faculty Desk
+                                {% else %}Admin Panel{% endif %}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-pro dropdown-menu-end shadow-lg" style="min-width: 230px;">
+
+                                {% if user.profile.role == 'student' %}
+                                    <!-- Student Links -->
+                                    <li><h6 class="dropdown-header">Academics</h6></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:student_timetable' %}"><i class="bi bi-clock me-2 text-primary"></i>Class Timetable</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:student_attendance' %}"><i class="bi bi-calendar-check me-2 text-success"></i>Attendance</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:student_assignment_list' %}"><i class="bi bi-file-earmark-text me-2 text-primary"></i>Assignments</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:student_material_list' %}"><i class="bi bi-book me-2 text-primary"></i>Study Materials</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:scholarship_list' %}"><i class="bi bi-award me-2 text-success"></i>Scholarships</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:my_scholarship_applications' %}"><i class="bi bi-file-earmark-text me-2 text-success"></i>My Scholarship Applications</a></li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><h6 class="dropdown-header">Examinations</h6></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:student_examinations' %}"><i class="bi bi-calendar-event me-2 text-warning"></i>Exam Schedule</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:student_results' %}"><i class="bi bi-award me-2 text-warning"></i>Results & Transcripts</a></li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><h6 class="dropdown-header">Campus Life</h6></li>
+                                    <li><a class="dropdown-item" href="{% url 'events:event_list' %}"><i class="bi bi-calendar2-event me-2 text-primary"></i>Campus Events</a></li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><h6 class="dropdown-header">Support</h6></li>
+                                    <li><a class="dropdown-item" href="{% url 'grievances:student_dashboard' %}"><i class="bi bi-shield-exclamation me-2 text-danger"></i>My Grievances</a></li>
+
+                                {% elif user.profile.role == 'faculty' %}
+                                    <!-- Faculty Links -->
+                                    <li><h6 class="dropdown-header">Teaching</h6></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:mark_attendance' %}"><i class="bi bi-check2-square me-2 text-success"></i>Mark Attendance</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:faculty_marks_list' %}"><i class="bi bi-pencil-square me-2 text-primary"></i>Marks Entry</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:faculty_assignment_list' %}"><i class="bi bi-journal-plus me-2 text-primary"></i>Assignments</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:faculty_material_list' %}"><i class="bi bi-folder-symlink me-2 text-primary"></i>Study Materials</a></li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><h6 class="dropdown-header">Reports</h6></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:academic_analytics' %}"><i class="bi bi-graph-up me-2 text-info"></i>Performance Analytics</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'grievances:faculty_assigned' %}"><i class="bi bi-clipboard-check me-2 text-warning"></i>Assigned Grievances</a></li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><h6 class="dropdown-header">Publish</h6></li>
+                                    <li><a class="dropdown-item" href="{% url 'core:notice_manage' %}"><i class="bi bi-megaphone me-2 text-info"></i>Manage Notices</a></li>
+
+                                {% elif user.is_superuser or user.profile.role == 'admin' %}
+                                    <!-- Admin Links -->
+                                    <li><h6 class="dropdown-header">Admissions</h6></li>
+                                    <li><a class="dropdown-item" href="{% url 'admissions:admin_dashboard' %}"><i class="bi bi-mortarboard me-2 text-warning"></i>Applications</a></li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><h6 class="dropdown-header">Grievances</h6></li>
+                                    <li><a class="dropdown-item" href="{% url 'grievances:admin_dashboard' %}"><i class="bi bi-shield-lock me-2 text-danger"></i>Complaints Panel</a></li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><h6 class="dropdown-header">Examinations</h6></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:admin_examinations' %}"><i class="bi bi-journal-check me-2 text-primary"></i>Examinations</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:admin_result_approval' %}"><i class="bi bi-check-circle me-2 text-success"></i>Result Approvals</a></li>
+<li><a class="dropdown-item" href="{% url 'academics:admin_scholarship_applications' %}"><i class="bi bi-file-earmark-text me-2 text-success"></i>Scholarship Applications</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'academics:academic_analytics' %}"><i class="bi bi-bar-chart-line me-2 text-info"></i>Analytics</a></li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><h6 class="dropdown-header">Content</h6></li>
+                                    <li><a class="dropdown-item" href="{% url 'core:notice_manage' %}"><i class="bi bi-megaphone me-2 text-info"></i>Manage Notices</a></li>
+                                    <li><a class="dropdown-item" href="/admin/"><i class="bi bi-shield-fill me-2 text-secondary"></i>Django Admin</a></li>
+                                {% endif %}
+
+                            </ul>
+                        </li>
+
+                        <!-- Divider line -->
+                        <li class="nav-item d-none d-lg-block">
+                            <span class="nav-divider"></span>
+                        </li>
+
+                        <!-- Dashboard Button -->
+                        <li class="nav-item">
+                            {% if user.is_superuser or user.profile.role == 'admin' %}
+                                <a class="btn btn-dashboard btn-sm" href="{% url 'accounts:admin_dashboard' %}">
+                                    <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                                </a>
+                            {% elif user.profile.role == 'faculty' %}
+                                <a class="btn btn-dashboard btn-sm" href="{% url 'accounts:faculty_dashboard' %}">
+                                    <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                                </a>
+                            {% else %}
+                                <a class="btn btn-dashboard btn-sm" href="{% url 'accounts:student_dashboard' %}">
+                                    <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                                </a>
+                            {% endif %}
+                        </li>
+
+                        <!-- User Avatar Dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link user-pill d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="userDropdown">
+                                <span class="user-avatar-circle">
+                                    {{ user.first_name|default:user.username|slice:":1"|upper }}
+                                </span>
+                                <span class="user-display-name d-none d-xl-inline">{{ user.first_name|default:user.username }}</span>
+                                <i class="bi bi-chevron-down user-chevron d-none d-lg-inline"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-pro shadow-lg" aria-labelledby="userDropdown" style="min-width: 210px;">
+                                <!-- User Info Block -->
+                                <li class="px-3 py-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="user-avatar-circle-lg">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+                                        <div>
+                                            <div class="fw-600 text-dark small">{{ user.get_full_name|default:user.username }}</div>
+                                            <div class="text-muted" style="font-size:0.75rem;">{{ user.profile.get_role_display|default:"User" }}</div>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'accounts:academic_profile' %}">
+                                        <i class="bi bi-person-circle me-2"></i>My Profile
+                                    </a>
+                                </li>
+                                {% if user.profile.role == 'student' %}
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'grievances:student_dashboard' %}">
+                                            <i class="bi bi-shield-exclamation me-2 text-danger"></i>My Complaints
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger fw-500" href="{% url 'accounts:logout' %}">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                    {% else %}
+                        <!-- Guest Buttons -->
+                        <li class="nav-item">
+                            <a class="nav-link px-2" href="{% url 'accounts:login' %}">Login</a>
+                        </li>
+                        <li class="nav-item ms-1">
+                            <a class="btn btn-nav-accent btn-sm" href="{% url 'accounts:register' %}">
+                                <i class="bi bi-person-plus me-1"></i>Register
+                            </a>
+                        </li>
+                    {% endif %}
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Message Notifications Container -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show alert-custom" role="alert">
+                {% if message.tags == 'success' %}
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                {% elif message.tags == 'error' %}
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                {% elif message.tags == 'warning' %}
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                {% else %}
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                {% endif %}
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-campushub mt-5">
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="d-flex align-items-center gap-2">
+                        <img src="{% static 'images/campushub_icon.png' %}" alt="CampusHub Logo" width="30" height="30" class="ch-footer-icon" style="width: 30px; height: 30px; border-radius: 7px; object-fit: contain; background: #ffffff; padding: 2px;"> CampusHub
+                    </h5>
+                    <p class="small text-muted mb-3">
+                        CampusHub – Smart University Portal is an original, next-generation digital academic platform designed to streamline admissions, grievances, circulars, and academic operations.
+                    </p>
+                    <div class="d-flex gap-3 text-light fs-5">
+                        <a href="#" class="text-decoration-none" title="Twitter/X"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" class="text-decoration-none" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                        <a href="#" class="text-decoration-none" title="YouTube"><i class="bi bi-youtube"></i></a>
+                        <a href="#" class="text-decoration-none" title="Facebook"><i class="bi bi-facebook"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><a href="{% url 'core:home' %}">Home</a></li>
+                        <li class="mb-2"><a href="{% url 'departments:department_list' %}">Departments</a></li>
+                        <li class="mb-2"><a href="{% url 'academics:program_list' %}">Degree Programs</a></li>
+                        <li class="mb-2"><a href="{% url 'admissions:overview' %}">Online Admissions</a></li>
+                        <li class="mb-2"><a href="{% url 'core:notice_list' %}">Public Notices</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5>Student & Public</h5>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><a href="{% url 'core:academic_calendar' %}"><i class="bi bi-calendar3 me-1"></i> Academic Calendar</a></li>
+                        <li class="mb-2"><a href="{% url 'core:document_list' %}"><i class="bi bi-folder2 me-1"></i> Document Center</a></li>
+                        <li class="mb-2"><a href="{% url 'events:event_list' %}"><i class="bi bi-calendar2-event me-1"></i> Campus Events</a></li>
+                        <li class="mb-2"><a href="{% url 'admissions:track' %}"><i class="bi bi-search me-1"></i> Track Admission</a></li>
+                        <li class="mb-2"><a href="{% url 'grievances:student_dashboard' %}"><i class="bi bi-shield-exclamation me-1"></i> Student Grievances</a></li>
+                        <li class="mb-2"><a href="{% url 'core:contact' %}"><i class="bi bi-headset me-1"></i> Help & Support</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5>Campus Contact</h5>
+                    <p class="small mb-1"><i class="bi bi-geo-alt me-2 text-primary"></i> CampusHub Knowledge Park, Cyber City</p>
+                    <p class="small mb-1"><i class="bi bi-envelope me-2 text-primary"></i> support@campushub-portal.edu</p>
+                    <p class="small mb-0"><i class="bi bi-telephone me-2 text-primary"></i> +1 (800) 555-CAMPUS</p>
+                </div>
+            </div>
+            
+            <hr class="border-secondary my-4">
+            
+            <div class="row align-items-center text-center text-md-start small">
+                <div class="col-md-6 mb-2 mb-md-0">
+                    &copy; 2026 CampusHub – Smart University Portal. All rights reserved.
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <span class="text-muted">Phase 5: Admissions, Grievances & Public Information</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

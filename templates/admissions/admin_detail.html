@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Application Review – {{ admission.application_number }} – CampusHub{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <a href="{% url 'admissions:admin_dashboard' %}" class="text-white-50 text-decoration-none small">
+                <i class="bi bi-arrow-left me-1"></i> Back to Admissions Dashboard
+            </a>
+            <span class="text-white-50 small">&bull;</span>
+            <span class="badge bg-warning text-dark font-monospace">{{ admission.application_number }}</span>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <h1 class="display-6 fw-bold mb-1 text-white">{{ admission.applicant_name }}</h1>
+                <p class="text-light opacity-75 mb-0 small">
+                    Applied for <strong>{{ admission.program.name }} ({{ admission.program.code }})</strong> &bull; {{ admission.department.name }}
+                </p>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <span class="badge 
+                    {% if admission.status == 'Approved' %}bg-success
+                    {% elif admission.status == 'Rejected' %}bg-danger
+                    {% elif admission.status == 'Under Review' %}bg-warning text-dark
+                    {% elif admission.status == 'Documents Required' %}bg-info text-dark
+                    {% else %}bg-primary{% endif %} fs-6 px-3 py-2">
+                    {{ admission.status }}
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Left Column: Application Details & Documents -->
+            <div class="col-lg-8">
+                <!-- Section A: Personal Details Card -->
+                <div class="card card-custom p-4 bg-white shadow-sm mb-4">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-person-lines-fill text-primary me-2"></i> Section A: Personal Information</h5>
+                    <div class="row g-3 small">
+                        <div class="col-md-6">
+                            <span class="text-muted">Full Legal Name:</span>
+                            <div class="fw-bold text-dark fs-6">{{ admission.applicant_name }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted">Date of Birth:</span>
+                            <div class="fw-semibold text-dark">{{ admission.date_of_birth|date:"M d, Y" }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted">Gender:</span>
+                            <div class="fw-semibold text-dark">{{ admission.gender }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted">Email Address:</span>
+                            <div class="fw-semibold text-dark">{{ admission.email }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted">Phone Number:</span>
+                            <div class="fw-semibold text-dark">{{ admission.phone }}</div>
+                        </div>
+                        <div class="col-12">
+                            <span class="text-muted">Residential Address:</span>
+                            <div class="text-dark">{{ admission.address }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section B: Academic Details Card -->
+                <div class="card card-custom p-4 bg-white shadow-sm mb-4">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-mortarboard text-primary me-2"></i> Section B: Academic Qualifications</h5>
+                    <div class="row g-3 small">
+                        <div class="col-md-6">
+                            <span class="text-muted">Previous Qualification:</span>
+                            <div class="fw-bold text-dark">{{ admission.previous_qualification }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted">Previous Institution:</span>
+                            <div class="fw-semibold text-dark">{{ admission.previous_institution }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted">Percentage / CGPA:</span>
+                            <div class="fw-bold text-primary fs-5">{{ admission.percentage_or_cgpa }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted">Year of Passing:</span>
+                            <div class="fw-semibold text-dark">{{ admission.passing_year }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section D: Uploaded Documents Card -->
+                <div class="card card-custom p-4 bg-white shadow-sm mb-4">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-folder2-open text-primary me-2"></i> Section D: Uploaded Verification Documents</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card p-3 bg-light border h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong class="text-dark small">Academic Marksheet</strong>
+                                    <span class="badge bg-success-subtle text-success">Required</span>
+                                </div>
+                                {% if admission.marksheet %}
+                                    <a href="{% url 'admissions:document_download' admission.pk 'marksheet' %}" class="btn btn-outline-primary btn-sm fw-semibold mt-auto" target="_blank">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i> View / Download Marksheet
+                                    </a>
+                                {% else %}
+                                    <span class="text-danger small">No file attached</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card p-3 bg-light border h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong class="text-dark small">Passport Photograph</strong>
+                                    <span class="badge bg-success-subtle text-success">Required</span>
+                                </div>
+                                {% if admission.photograph %}
+                                    <a href="{% url 'admissions:document_download' admission.pk 'photo' %}" class="btn btn-outline-primary btn-sm fw-semibold mt-auto" target="_blank">
+                                        <i class="bi bi-image me-1"></i> View Photograph
+                                    </a>
+                                {% else %}
+                                    <span class="text-danger small">No photograph</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card p-3 bg-light border h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong class="text-dark small">Identity Proof Document</strong>
+                                    <span class="badge bg-light text-muted border">Optional</span>
+                                </div>
+                                {% if admission.identity_document %}
+                                    <a href="{% url 'admissions:document_download' admission.pk 'identity' %}" class="btn btn-outline-primary btn-sm fw-semibold mt-auto" target="_blank">
+                                        <i class="bi bi-card-heading me-1"></i> View Identity File
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small">Not provided</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card p-3 bg-light border h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong class="text-dark small">Other Supporting Documents</strong>
+                                    <span class="badge bg-light text-muted border">Optional</span>
+                                </div>
+                                {% if admission.additional_document %}
+                                    <a href="{% url 'admissions:document_download' admission.pk 'additional' %}" class="btn btn-outline-primary btn-sm fw-semibold mt-auto" target="_blank">
+                                        <i class="bi bi-paperclip me-1"></i> View Document
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small">Not provided</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status History Timeline Card -->
+                <div class="card card-custom p-4 bg-white shadow-sm">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-clock-history text-primary me-2"></i> Audit Trail & Status History</h5>
+                    {% if status_history %}
+                        <div class="timeline-custom">
+                            {% for hist in status_history %}
+                                <div class="border-start border-2 border-primary ps-3 pb-3 position-relative">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <div>
+                                            <span class="badge bg-light text-dark border fw-bold">{{ hist.previous_status }} &rarr; {{ hist.new_status }}</span>
+                                            {% if hist.changed_by %}
+                                                <span class="small text-muted ms-2">by <strong>{{ hist.changed_by.username }}</strong></span>
+                                            {% endif %}
+                                        </div>
+                                        <span class="small text-muted font-monospace">{{ hist.created_at|date:"M d, Y h:i A" }}</span>
+                                    </div>
+                                    {% if hist.remarks %}
+                                        <p class="small text-muted mb-0 bg-light p-2 rounded border">{{ hist.remarks }}</p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="small text-muted mb-0">No historical status changes recorded.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right Column: Status Update & Decision Panel -->
+            <div class="col-lg-4">
+                <!-- Evaluation Action Box -->
+                <div class="card card-custom p-4 bg-white shadow-sm mb-4 border-top border-primary border-4">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-pencil-square text-primary me-2"></i> Update Application Status</h5>
+                    
+                    <form method="post" id="statusUpdateForm">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Evaluation Status <span class="text-danger">*</span></label>
+                            {{ form.status }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Status Change Reason / Decision Note</label>
+                            {{ form.status_change_reason }}
+                            <div class="form-text">Visible to the applicant in the tracking portal.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Internal Administrative Remarks</label>
+                            {{ form.admin_remarks }}
+                            <div class="form-text">Admissions committee confidential notes.</div>
+                        </div>
+
+                        <button type="button" class="btn btn-primary w-100 fw-bold py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#confirmStatusModal">
+                            <i class="bi bi-check2-circle me-1"></i> Apply Status Decision
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Explicit Enrollment Workflow (Controlled Action) -->
+                {% if admission.status == 'Approved' %}
+                    <div class="card card-custom p-4 bg-white shadow-sm border-start border-success border-4 mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-2 text-success">
+                            <i class="bi bi-person-plus-fill fs-4"></i>
+                            <h5 class="fw-bold mb-0">Student Enrollment</h5>
+                        </div>
+                        <p class="small text-muted mb-3">
+                            This application is officially <strong>Approved</strong>. You may now create the enrolled Student account and assign a matriculation Student ID.
+                        </p>
+                        {% if existing_student_profile %}
+                            <div class="alert alert-success py-2 px-3 small mb-0">
+                                <i class="bi bi-check-circle-fill me-1"></i> Student account already created (ID: <strong>{{ existing_student_profile.student_id }}</strong>).
+                            </div>
+                        {% else %}
+                            <a href="{% url 'admissions:admin_enroll' admission.pk %}" class="btn btn-success w-100 fw-bold">
+                                <i class="bi bi-mortarboard-fill me-1"></i> Enroll Applicant as Student
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <!-- Application Metadata Box -->
+                <div class="card card-custom p-4 bg-white shadow-sm">
+                    <h6 class="fw-bold text-dark mb-3">Application Metadata</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Application Date:</span>
+                            <span class="fw-semibold text-dark">{{ admission.application_date|date:"M d, Y" }}</span>
+                        </li>
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Academic Cycle:</span>
+                            <span class="fw-semibold text-dark">{{ admission.academic_year }}</span>
+                        </li>
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Reviewed By:</span>
+                            <span class="fw-semibold text-dark">{{ admission.reviewed_by.username|default:"Unassigned" }}</span>
+                        </li>
+                        <li class="py-2 d-flex justify-content-between">
+                            <span class="text-muted">Last Reviewed:</span>
+                            <span class="fw-semibold text-dark">{{ admission.reviewed_at|date:"M d, Y"|default:"Pending" }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Confirmation Modal for Status Updates (Approve / Reject require confirmation) -->
+<div class="modal fade" id="confirmStatusModal" tabindex="-1" aria-labelledby="confirmStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="confirmStatusModalLabel">Confirm Application Decision</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to update the status of application <strong>{{ admission.application_number }}</strong>?</p>
+                <div class="alert alert-warning py-2 small mb-0">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Status changes will be logged permanently in the admission audit history.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="document.getElementById('statusUpdateForm').submit();">
+                    Confirm & Save Decision
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

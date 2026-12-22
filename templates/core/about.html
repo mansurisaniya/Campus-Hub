@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us – CampusHub Smart University Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="bg-dark text-white py-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, var(--ch-navy-dark), var(--ch-navy-medium));">
+    <div class="container py-3">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-primary px-3 py-2 rounded-pill mb-2">Institutional Overview</span>
+                <h1 class="display-5 fw-bold mb-2">About CampusHub</h1>
+                <p class="lead text-light opacity-75 mb-0">
+                    A comprehensive, next-generation smart portal platform connecting students, educators, and university administrators.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main About Content -->
+<section class="py-5 bg-white">
+    <div class="container py-3">
+        <div class="row gy-4 align-items-center mb-5">
+            <div class="col-lg-6">
+                <h6 class="text-primary text-uppercase fw-bold">Platform Overview</h6>
+                <h2 class="fw-bold mb-3">Modernizing University Communication & Governance</h2>
+                <p class="text-muted">
+                    CampusHub – Smart University Portal is an innovative digital platform built to streamline academic operations, attendance management, examination workflows, and departmental communication. Designed from the ground up with modular architecture, CampusHub ensures high reliability, role-based security, and an accessible interface.
+                </p>
+                <p class="text-muted">
+                    Whether you are an undergraduate student tracking academic schedules, a faculty member managing course requirements, or an administrator overseeing campus operations, CampusHub brings every essential resource under one secure portal.
+                </p>
+            </div>
+            <div class="col-lg-6">
+                <div class="p-4 rounded-4 bg-light border border-secondary border-opacity-25 shadow-sm">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-shield-check text-primary me-2"></i> Core Pillars of CampusHub</h5>
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="badge bg-primary p-2 rounded-circle"><i class="bi bi-key-fill text-white"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Role-Based Security</h6>
+                            <p class="small text-muted mb-0">Strict authentication logic ensuring students, faculty, and admins view only authorized content.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="badge bg-success p-2 rounded-circle"><i class="bi bi-diagram-3-fill text-white"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Modular Scalability</h6>
+                            <p class="small text-muted mb-0">Architected to seamlessly incorporate new academic modules without system downtime.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="badge bg-info p-2 rounded-circle"><i class="bi bi-display-fill text-white"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Intuitive User Interface</h6>
+                            <p class="small text-muted mb-0">Clean, responsive Bootstrap 5 interface designed for both mobile and desktop users.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vision & Mission -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <div class="card card-custom h-100 p-4 border-start border-primary border-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="icon-circle mb-0"><i class="bi bi-eye"></i></div>
+                        <h4 class="fw-bold mb-0">Our Vision</h4>
+                    </div>
+                    <p class="text-muted mb-0">
+                        To become the benchmark smart university portal platform across higher education institutions—empowering universities to transition effortlessly into paperless, digital-first academic ecosystems where information flows securely and transparently.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card card-custom h-100 p-4 border-start border-success border-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="icon-circle mb-0 text-success bg-success-subtle"><i class="bi bi-rocket-takeoff"></i></div>
+                        <h4 class="fw-bold mb-0">Our Mission</h4>
+                    </div>
+                    <p class="text-muted mb-0">
+                        To deliver an intuitive, high-performance, and secure digital portal that eliminates administrative bottlenecks, facilitates real-time communication between students and faculty, and safeguards institutional data integrity.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Benefits -->
+        <div class="mb-4 text-center">
+            <h6 class="text-primary text-uppercase fw-bold">Platform Value</h6>
+            <h2 class="fw-bold">Key Benefits of CampusHub</h2>
+        </div>
+
+        <div class="row g-4">
+            {% for benefit in benefits %}
+            <div class="col-md-6 col-lg-3">
+                <div class="card card-custom h-100 p-4 text-center">
+                    <div class="icon-circle mx-auto">
+                        <i class="bi {{ benefit.icon }}"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">{{ benefit.title }}</h5>
+                    <p class="text-muted small mb-0">{{ benefit.description }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

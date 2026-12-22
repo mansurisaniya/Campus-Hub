@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Examinations | CampusHub{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb & Header -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'accounts:student_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Examinations</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-calendar-event text-primary me-2"></i>My Examinations</h2>
+            <p class="text-muted mb-0">View exam schedule, dates, rooms, and upcoming evaluation status for {{ student_profile.program.name }} (Semester {{ student_profile.semester }})</p>
+        </div>
+        <div>
+            <a href="{% url 'academics:student_results' %}" class="btn btn-outline-primary shadow-sm">
+                <i class="bi bi-award me-1"></i> View Results
+            </a>
+        </div>
+    </div>
+
+    <!-- Active & Upcoming Examination Alerts -->
+    {% if upcoming_exams %}
+    <div class="card border-0 shadow-sm mb-4 bg-primary bg-gradient text-white">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3 fs-3">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-1">Upcoming Exam: {{ upcoming_exams.0.name }}</h4>
+                        <p class="mb-0 text-white-50">
+                            Starts on <strong>{{ upcoming_exams.0.start_date|date:"M d, Y" }}</strong> &bull; {{ upcoming_exams.0.examination_type }}
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <span class="badge bg-warning text-dark fs-6 px-3 py-2">
+                        <i class="bi bi-clock me-1"></i> {{ upcoming_exams.0.status }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Exam Schedule / Timetable Table -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-body py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-table text-info me-2"></i>Examination Timetable</h5>
+            <span class="badge bg-secondary">{{ schedules.count }} Scheduled Papers</span>
+        </div>
+        <div class="card-body p-0">
+            {% if schedules %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Exam Name</th>
+                            <th>Subject</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Room / Hall</th>
+                            <th>Exam Type</th>
+                            <th>Instructions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in schedules %}
+                        <tr class="{% if item.exam_date == today %}table-warning{% endif %}">
+                            <td>
+                                <span class="fw-semibold text-dark">{{ item.examination.name }}</span>
+                                <br><small class="text-muted">{{ item.examination.academic_year }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary me-1">{{ item.subject.code }}</span>
+                                <span class="fw-semibold">{{ item.subject.name }}</span>
+                            </td>
+                            <td>
+                                <i class="bi bi-calendar3 me-1 text-muted"></i>
+                                <strong>{{ item.exam_date|date:"D, M d, Y" }}</strong>
+                            </td>
+                            <td>
+                                <i class="bi bi-clock me-1 text-muted"></i>
+                                {{ item.start_time|time:"h:i A" }} - {{ item.end_time|time:"h:i A" }}
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    <i class="bi bi-geo-alt me-1"></i>{{ item.room }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-info text-dark">{{ item.exam_type }}</span>
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ item.instructions|default:"Standard university exam guidelines apply." }}</small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-calendar-x display-4 text-muted"></i>
+                <p class="mt-3 text-muted">No examination timetables published for your enrolled subjects yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Examinations History List -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-body py-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-journal-text me-2"></i>All Examinations List</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                {% for exam in examinations %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 bg-light p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="fw-bold mb-0">{{ exam.name }}</h6>
+                            <span class="badge {% if exam.status == 'Upcoming' %}bg-primary{% elif exam.status == 'Ongoing' %}bg-warning text-dark{% elif exam.status == 'Results Published' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ exam.status }}
+                            </span>
+                        </div>
+                        <p class="small text-muted mb-2">Type: <strong>{{ exam.examination_type }}</strong> &bull; Academic Year: {{ exam.academic_year }}</p>
+                        <div class="small text-muted mb-2">
+                            <i class="bi bi-calendar-range me-1"></i> {{ exam.start_date|date:"M d" }} - {{ exam.end_date|date:"M d, Y" }}
+                        </div>
+                        {% if exam.result_publish_date %}
+                        <div class="small text-success fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i> Results Published: {{ exam.result_publish_date|date:"M d, Y" }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-3 text-muted">
+                    No examination records found.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

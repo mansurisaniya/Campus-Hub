@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Academic Calendar – CampusHub Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header-banner">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge bg-primary px-3 py-2 rounded-pill mb-2">Key Dates & Deadlines</span>
+                <h1 class="display-5 fw-bold mb-2">University Academic Calendar</h1>
+                <p class="lead text-light opacity-75 mb-0">Track semester milestones, registration periods, examination schedules, and institutional holidays.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                {% if is_admin %}
+                    <a href="{% url 'core:academic_calendar_create' %}" class="btn btn-warning fw-semibold shadow-sm">
+                        <i class="bi bi-calendar-plus me-1"></i> Add Calendar Event
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Filter Bar -->
+        <div class="filter-bar mb-4">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold text-muted mb-1">Event Type</label>
+                    <select name="event_type" class="form-select">
+                        <option value="">All Event Types</option>
+                        {% for t in event_types %}
+                            <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold text-muted mb-1">Month</label>
+                    <select name="month" class="form-select">
+                        <option value="">All Months</option>
+                        <option value="1" {% if selected_month == '1' %}selected{% endif %}>January</option>
+                        <option value="2" {% if selected_month == '2' %}selected{% endif %}>February</option>
+                        <option value="3" {% if selected_month == '3' %}selected{% endif %}>March</option>
+                        <option value="4" {% if selected_month == '4' %}selected{% endif %}>April</option>
+                        <option value="5" {% if selected_month == '5' %}selected{% endif %}>May</option>
+                        <option value="6" {% if selected_month == '6' %}selected{% endif %}>June</option>
+                        <option value="7" {% if selected_month == '7' %}selected{% endif %}>July</option>
+                        <option value="8" {% if selected_month == '8' %}selected{% endif %}>August</option>
+                        <option value="9" {% if selected_month == '9' %}selected{% endif %}>September</option>
+                        <option value="10" {% if selected_month == '10' %}selected{% endif %}>October</option>
+                        <option value="11" {% if selected_month == '11' %}selected{% endif %}>November</option>
+                        <option value="12" {% if selected_month == '12' %}selected{% endif %}>December</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold text-muted mb-1">Department</label>
+                    <select name="department" class="form-select">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.id }}" {% if selected_dept == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-filter me-1"></i> Filter
+                    </button>
+                    {% if selected_type or selected_month or selected_dept %}
+                        <a href="{% url 'core:academic_calendar' %}" class="btn btn-outline-secondary">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Chronological Timeline / List of Events -->
+        {% if events %}
+            <div class="row g-4">
+                {% for event in events %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-custom h-100 p-4 bg-white shadow-sm border-top border-4 
+                        {% if event.event_type == 'Examination' %}border-danger
+                        {% elif event.event_type == 'Semester Start' %}border-success
+                        {% elif event.event_type == 'Semester End' %}border-info
+                        {% elif event.event_type == 'Holiday' %}border-warning
+                        {% elif event.event_type == 'Registration Deadline' %}border-primary
+                        {% else %}border-secondary{% endif %}">
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge 
+                                {% if event.event_type == 'Examination' %}bg-danger-subtle text-danger
+                                {% elif event.event_type == 'Semester Start' %}bg-success-subtle text-success
+                                {% elif event.event_type == 'Semester End' %}bg-info-subtle text-info
+                                {% elif event.event_type == 'Holiday' %}bg-warning-subtle text-dark
+                                {% elif event.event_type == 'Registration Deadline' %}bg-primary-subtle text-primary
+                                {% else %}bg-secondary-subtle text-secondary{% endif %} fw-bold px-2.5 py-1 rounded fs-7">
+                                {{ event.event_type }}
+                            </span>
+                            {% if is_admin %}
+                                <a href="{% url 'core:academic_calendar_edit' event.pk %}" class="btn btn-light btn-sm text-primary py-0 px-2" title="Edit Event">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+
+                        <!-- Date Display Box -->
+                        <div class="bg-light p-3 rounded-3 mb-3 border text-center">
+                            <div class="text-primary fw-bold font-monospace fs-6">
+                                <i class="bi bi-calendar-event me-1"></i>
+                                {% if event.start_date == event.end_date %}
+                                    {{ event.start_date|date:"l, M d, Y" }}
+                                {% else %}
+                                    {{ event.start_date|date:"M d" }} – {{ event.end_date|date:"M d, Y" }}
+                                {% endif %}
+                            </div>
+                            <div class="small text-muted fs-7 mt-1">
+                                {% if event.start_date > today %}
+                                    <span class="badge bg-primary text-white">Upcoming</span>
+                                {% elif event.start_date <= today and event.end_date >= today %}
+                                    <span class="badge bg-success text-white">Happening Now</span>
+                                {% else %}
+                                    <span class="badge bg-secondary text-white">Completed</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold text-dark mb-2">{{ event.title }}</h5>
+                        {% if event.description %}
+                            <p class="text-muted small mb-3 flex-grow-1">{{ event.description }}</p>
+                        {% endif %}
+
+                        <div class="mt-auto pt-2 border-top small text-muted d-flex justify-content-between">
+                            <span>
+                                {% if event.department %}
+                                    <i class="bi bi-building me-1 text-primary"></i> {{ event.department.code }}
+                                {% else %}
+                                    <i class="bi bi-globe me-1 text-info"></i> All Programs
+                                {% endif %}
+                            </span>
+                            {% if not event.is_published %}
+                                <span class="badge bg-secondary">Draft</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card card-custom p-5 text-center bg-white">
+                <i class="bi bi-calendar-x fs-1 text-muted mb-3"></i>
+                <h4 class="fw-bold text-dark">No Calendar Events Found</h4>
+                <p class="text-muted mb-3">No academic calendar events match your current filter settings.</p>
+                <a href="{% url 'core:academic_calendar' %}" class="btn btn-primary btn-sm fw-semibold mx-auto">Reset Filters</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Academic Profile – CampusHub Portal{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            <div class="avatar-circle bg-light text-primary rounded-circle p-3 fs-2 border">
+                <i class="bi bi-person-fill"></i>
+            </div>
+            <div>
+                <span class="badge bg-primary text-white font-monospace px-3 py-1 rounded-pill mb-1">
+                    ROLE: {{ user.profile.get_role_display|upper }}
+                </span>
+                <h1 class="display-6 fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h1>
+                <p class="text-light opacity-75 mb-0 small">{{ user.email }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-8">
+                <div class="card card-custom p-4 p-md-5 bg-white mb-4">
+                    <h4 class="fw-bold mb-4 text-dark"><i class="bi bi-shield-check text-primary me-2"></i> Account Details</h4>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <span class="text-muted fs-7">Username</span>
+                                <div class="fw-bold text-dark">{{ user.username }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <span class="text-muted fs-7">Email Address</span>
+                                <div class="fw-bold text-dark">{{ user.email }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <span class="text-muted fs-7">Full Name</span>
+                                <div class="fw-bold text-dark">{{ user.get_full_name|default:"Not set" }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <span class="text-muted fs-7">Account Registration Date</span>
+                                <div class="fw-bold text-dark">{{ user.date_joined|date:"F d, Y" }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if student_profile %}
+                        <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-mortarboard text-primary me-2"></i> Student Enrollment Profile</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <span class="text-muted fs-7">Student Roll / ID</span>
+                                    <div class="fw-bold text-primary font-monospace">{{ student_profile.student_id }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <span class="text-muted fs-7">Department</span>
+                                    <div class="fw-bold text-dark">{{ student_profile.department.name|default:"Not Assigned" }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <span class="text-muted fs-7">Enrolled Program</span>
+                                    <div class="fw-bold text-dark">{{ student_profile.program.name|default:"Not Assigned" }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <span class="text-muted fs-7">Current Semester</span>
+                                    <div class="fw-bold text-dark">Semester {{ student_profile.semester }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if faculty_profile %}
+                        <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-briefcase text-primary me-2"></i> Faculty Academic Profile</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <span class="text-muted fs-7">Employee ID</span>
+                                    <div class="fw-bold text-primary font-monospace">{{ faculty_profile.employee_id }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <span class="text-muted fs-7">Designation</span>
+                                    <div class="fw-bold text-dark">{{ faculty_profile.designation }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <span class="text-muted fs-7">Department</span>
+                                    <div class="fw-bold text-dark">{{ faculty_profile.department.name|default:"General Faculty" }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <span class="text-muted fs-7">Specialization</span>
+                                    <div class="fw-bold text-dark">{{ faculty_profile.specialization|default:"Academic Education" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

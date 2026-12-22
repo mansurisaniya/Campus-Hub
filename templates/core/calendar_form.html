@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} – CampusHub{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <h1 class="display-6 fw-bold mb-2">{{ title }}</h1>
+        <p class="lead text-light opacity-75 mb-0">Record academic schedule milestones, deadlines, exam dates and university closures.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card card-custom p-4 p-md-5 bg-white shadow-sm">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        {% if form.errors %}
+                            <div class="alert alert-danger mb-4">
+                                <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> Please correct the following errors:</h6>
+                                <ul class="mb-0 small ps-3">
+                                    {% for field in form %}
+                                        {% for error in field.errors %}
+                                            <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                    {% for error in form.non_field_errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Event Title <span class="text-danger">*</span></label>
+                            {{ form.title }}
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Event Type <span class="text-danger">*</span></label>
+                                {{ form.event_type }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Target Department (Optional)</label>
+                                {{ form.department }}
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Start Date <span class="text-danger">*</span></label>
+                                {{ form.start_date }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">End Date <span class="text-danger">*</span></label>
+                                {{ form.end_date }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Target Program (Optional)</label>
+                            {{ form.program }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Description / Instructions</label>
+                            {{ form.description }}
+                        </div>
+
+                        <div class="form-check form-switch mb-4">
+                            {{ form.is_published }}
+                            <label class="form-check-label fw-semibold" for="{{ form.is_published.id_for_label }}">
+                                Publish to University Calendar
+                            </label>
+                        </div>
+
+                        <div class="d-flex gap-2 justify-content-end pt-3 border-top">
+                            <a href="{% url 'core:academic_calendar' %}" class="btn btn-outline-secondary fw-semibold">Cancel</a>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                <i class="bi bi-calendar-check me-1"></i> Save Calendar Event
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

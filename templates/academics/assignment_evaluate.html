@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Evaluate Submissions – CampusHub Portal{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <span class="badge bg-warning text-dark font-monospace fw-bold px-3 py-1 rounded-pill mb-2">{{ assignment.subject.code }}</span>
+                <h1 class="display-6 fw-bold mb-2">Submissions: {{ assignment.title }}</h1>
+                <p class="lead text-light opacity-75 mb-0">Max Marks: {{ assignment.max_marks }} &bull; Deadline: {{ assignment.deadline|date:"d M Y, h:i A" }}</p>
+            </div>
+            <div>
+                <a href="{% url 'academics:faculty_assignment_list' %}" class="btn btn-outline-light fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Assignments
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Left Submissions Table -->
+            <div class="col-lg-7">
+                <div class="card card-custom p-4 bg-white shadow-sm">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-list-check text-primary me-2"></i> Student Submissions List</h5>
+                    
+                    {% if submissions %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-custom border mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Name</th>
+                                        <th>Submitted On</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for sub in submissions %}
+                                        <tr {% if selected_submission.pk == sub.pk %}class="table-primary"{% endif %}>
+                                            <td class="font-monospace fw-bold text-primary">{{ sub.student.student_id }}</td>
+                                            <td class="fw-semibold text-dark">{{ sub.student.user.get_full_name|default:sub.student.user.username }}</td>
+                                            <td class="small">{{ sub.submitted_at|date:"d M, h:i A" }}</td>
+                                            <td>
+                                                {% if sub.status == 'Evaluated' %}
+                                                    <span class="badge bg-success-subtle text-success border">Graded ({{ sub.marks }})</span>
+                                                {% elif sub.status == 'Late' %}
+                                                    <span class="badge bg-warning-subtle text-warning border">Late</span>
+                                                {% else %}
+                                                    <span class="badge bg-info-subtle text-info border">Submitted</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="?sub_id={{ sub.pk }}" class="btn btn-primary btn-sm fw-semibold">
+                                                    Grade <i class="bi bi-pencil-square ms-1"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No student submissions received for this assignment yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right Evaluation Form -->
+            <div class="col-lg-5">
+                {% if selected_submission %}
+                    <div class="card card-custom p-4 bg-white shadow-sm">
+                        <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-award text-primary me-2"></i> Grade Submission</h5>
+                        
+                        <div class="bg-light p-3 rounded-3 border mb-4">
+                            <div class="fw-bold text-dark fs-6 mb-1">{{ selected_submission.student.user.get_full_name }} ({{ selected_submission.student.student_id }})</div>
+                            <div class="small text-muted mb-2">Submitted on {{ selected_submission.submitted_at|date:"d M Y, h:i A" }}</div>
+                            
+                            <a href="{{ selected_submission.submission_file.url }}" class="btn btn-outline-primary btn-sm fw-semibold w-100 mb-2" download>
+                                <i class="bi bi-download me-1"></i> Download Student File
+                            </a>
+
+                            {% if selected_submission.remarks %}
+                                <div class="fs-7 text-secondary mt-1"><strong>Student Remarks:</strong> {{ selected_submission.remarks }}</div>
+                            {% endif %}
+                        </div>
+
+                        <form method="post" action="{% url 'academics:evaluate_submission' assignment.pk %}?sub_id={{ selected_submission.pk }}" novalidate>
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label for="{{ eval_form.marks.id_for_label }}" class="form-label fw-bold">Marks Obtained (Out of {{ assignment.max_marks }}) <span class="text-danger">*</span></label>
+                                {{ eval_form.marks }}
+                                {% if eval_form.marks.errors %}<div class="text-danger small mt-1">{% for e in eval_form.marks.errors %}{{ e }}{% endfor %}</div>{% endif %}
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="{{ eval_form.feedback.id_for_label }}" class="form-label fw-bold">Faculty Feedback / Comments</label>
+                                {{ eval_form.feedback }}
+                                {% if eval_form.feedback.errors %}<div class="text-danger small mt-1">{% for e in eval_form.feedback.errors %}{{ e }}{% endfor %}</div>{% endif %}
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100 btn-lg fw-semibold shadow-sm">
+                                <i class="bi bi-check-circle me-2"></i> Save Marks & Feedback
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="card card-custom p-5 text-center bg-white shadow-sm">
+                        <i class="bi bi-pencil-square text-muted display-4 mb-3"></i>
+                        <h5 class="fw-bold">Select Submission to Grade</h5>
+                        <p class="text-muted small mb-0">Click the 'Grade' button on any student row in the list to review their file, assign marks out of {{ assignment.max_marks }}, and provide feedback.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

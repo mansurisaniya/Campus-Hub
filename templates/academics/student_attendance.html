@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Attendance Summary – CampusHub Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header Banner -->
+<section class="page-header-banner">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <span class="badge bg-info text-dark fw-bold px-3 py-1 rounded-pill mb-2">Academic Performance</span>
+                <h1 class="display-5 fw-bold mb-2">My Attendance Summary</h1>
+                <p class="lead text-light opacity-75 mb-0">Track subject-wise lecture attendance, present count, and attendance criteria status.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Overall Attendance Metric Card -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card card-custom p-4 bg-white text-center border-top border-primary border-4">
+                    <div class="text-muted fs-7 font-monospace text-uppercase fw-bold mb-1">Overall Attendance</div>
+                    <div class="display-4 fw-bold {% if overall_percentage >= 75 %}text-success{% else %}text-danger{% endif %} mb-1">
+                        {{ overall_percentage }}%
+                    </div>
+                    <p class="small text-muted mb-0">Total Conducted Lectures: <strong>{{ total_classes_all }}</strong></p>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="card card-custom p-4 bg-white h-100 d-flex flex-column justify-content-center">
+                    <h5 class="fw-bold mb-2 text-dark"><i class="bi bi-bar-chart-line text-primary me-2"></i> Attendance Criteria Notice</h5>
+                    <p class="small text-muted mb-3">
+                        University academic policy requires students to maintain a minimum of <strong>75% attendance</strong> in each subject to be eligible for end-semester examinations.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <span class="badge bg-success-subtle text-success border px-3 py-2">
+                            <i class="bi bi-check-circle me-1"></i> Good Attendance (≥75%)
+                        </span>
+                        <span class="badge bg-danger-subtle text-danger border px-3 py-2">
+                            <i class="bi bi-exclamation-triangle me-1"></i> Needs Attention (&lt;75%)
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject-wise Attendance Breakdown Cards -->
+        <h4 class="fw-bold mb-3 text-dark">Subject-Wise Breakdown</h4>
+
+        {% if subject_stats %}
+            <div class="row g-4">
+                {% for item in subject_stats %}
+                <div class="col-md-6">
+                    <div class="card card-custom p-4 bg-white">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="badge bg-primary-subtle text-primary font-monospace px-2.5 py-1 rounded">{{ item.subject.code }}</span>
+                            {% if item.is_good %}
+                                <span class="badge bg-success-subtle text-success border"><i class="bi bi-check-circle me-1"></i> Good ({{ item.percentage }}%)</span>
+                            {% else %}
+                                <span class="badge bg-danger-subtle text-danger border"><i class="bi bi-exclamation-circle me-1"></i> Low ({{ item.percentage }}%)</span>
+                            {% endif %}
+                        </div>
+
+                        <h5 class="fw-bold text-dark mb-3">{{ item.subject.name }}</h5>
+
+                        <!-- Progress Bar -->
+                        <div class="progress mb-3" style="height: 12px; border-radius: 8px;">
+                            <div class="progress-bar {% if item.is_good %}bg-success{% else %}bg-danger{% endif %}" role="progressbar" style="width: {{ item.percentage }}%;" aria-valuenow="{{ item.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+
+                        <div class="row text-center bg-light p-2.5 rounded-3 border g-0">
+                            <div class="col-3 border-end">
+                                <div class="fs-7 text-muted">Total</div>
+                                <div class="fw-bold text-dark small">{{ item.total_classes }}</div>
+                            </div>
+                            <div class="col-3 border-end">
+                                <div class="fs-7 text-muted">Present</div>
+                                <div class="fw-bold text-success small">{{ item.present }}</div>
+                            </div>
+                            <div class="col-3 border-end">
+                                <div class="fs-7 text-muted">Absent</div>
+                                <div class="fw-bold text-danger small">{{ item.absent }}</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="fs-7 text-muted">Late</div>
+                                <div class="fw-bold text-warning small">{{ item.late }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card card-custom p-5 text-center my-4 bg-white">
+                <i class="bi bi-calendar-x text-muted display-4 mb-3"></i>
+                <h4 class="fw-bold">No Attendance Logged</h4>
+                <p class="text-muted mb-0">No attendance records found for your current enrolled subjects.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

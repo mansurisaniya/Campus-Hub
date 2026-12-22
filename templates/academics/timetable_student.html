@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Weekly Timetable – CampusHub Portal{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <span class="badge bg-info text-dark fw-bold px-3 py-1 rounded-pill mb-2">Class Schedule</span>
+        <h1 class="display-5 fw-bold mb-2">My Academic Timetable</h1>
+        <p class="lead text-light opacity-75 mb-0">{{ student_profile.program.name }} &bull; Semester {{ student_profile.semester }} Schedule</p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Weekly Day Tabs -->
+        <ul class="nav nav-pills mb-4 gap-2 justify-content-center" id="timetableDaysTab" role="tablist">
+            {% for day, classes in timetable_by_day.items %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold px-3.5 py-2 {% if forloop.first %}active{% endif %}" id="day-{{ day }}-tab" data-bs-toggle="pill" data-bs-target="#day-{{ day }}" type="button" role="tab">
+                        {{ day }}
+                    </button>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="timetableDaysTabContent">
+            {% for day, classes in timetable_by_day.items %}
+                <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" id="day-{{ day }}" role="tabpanel">
+                    {% if classes %}
+                        <div class="row g-4">
+                            {% for item in classes %}
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card card-custom p-4 bg-white border-start border-primary border-4 h-100">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <span class="badge bg-primary-subtle text-primary font-monospace fs-7">{{ item.subject.code }}</span>
+                                        <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt me-1 text-primary"></i> {{ item.room }}</span>
+                                    </div>
+
+                                    <h5 class="fw-bold text-dark mb-2">{{ item.subject.name }}</h5>
+                                    
+                                    <div class="d-flex align-items-center gap-2 text-muted small mb-3">
+                                        <i class="bi bi-clock text-primary"></i>
+                                        <span class="fw-bold text-dark">{{ item.start_time|time:"h:i A" }} – {{ item.end_time|time:"h:i A" }}</span>
+                                    </div>
+
+                                    <div class="pt-2 border-top small text-muted">
+                                        <i class="bi bi-person me-1"></i> Faculty: <strong>{{ item.faculty.user.get_full_name }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="card card-custom p-5 text-center bg-white my-3">
+                            <i class="bi bi-calendar-minus text-muted display-4 mb-2"></i>
+                            <h5 class="fw-bold text-dark">No Scheduled Lectures on {{ day }}</h5>
+                            <p class="text-muted small mb-0">Enjoy your free study day or lab practice hours.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home – CampusHub Smart University Portal{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-7">
+                <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25 mb-3 px-3 py-2 rounded-pill fs-7">
+                    <i class="bi bi-stars me-1"></i> Next-Gen Academic System
+                </span>
+                <h1 class="hero-title mb-3">CampusHub</h1>
+                <h2 class="h3 text-info fw-semibold mb-3">Smart University Portal</h2>
+                <p class="hero-subtitle mb-4">
+                    Connecting students, faculty, and university administration in a single unified, intelligent digital ecosystem designed for academic efficiency and seamless campus management.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'core:about' %}" class="btn btn-light btn-lg px-4 fw-semibold shadow-sm">
+                        <i class="bi bi-compass me-2 text-primary"></i> Explore Campus
+                    </a>
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-lg px-4 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Student Login
+                        </a>
+                    {% else %}
+                        {% if user.profile.role == 'student' %}
+                            <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-primary btn-lg px-4 fw-semibold">
+                                <i class="bi bi-speedometer2 me-2"></i> Go to Dashboard
+                            </a>
+                        {% elif user.profile.role == 'faculty' %}
+                            <a href="{% url 'accounts:faculty_dashboard' %}" class="btn btn-primary btn-lg px-4 fw-semibold">
+                                <i class="bi bi-speedometer2 me-2"></i> Go to Dashboard
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-5 text-center d-none d-lg-block">
+                <div class="p-4 rounded-4 bg-white bg-opacity-10 backdrop-blur border border-white border-opacity-10 shadow-lg">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 bg-dark bg-opacity-50 rounded-3 text-start">
+                                <i class="bi bi-shield-check text-info fs-3 mb-2 d-block"></i>
+                                <h6 class="mb-1 text-white fw-bold">Role Security</h6>
+                                <p class="small text-muted mb-0">Role-based access control for users.</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-dark bg-opacity-50 rounded-3 text-start">
+                                <i class="bi bi-cpu text-warning fs-3 mb-2 d-block"></i>
+                                <h6 class="mb-1 text-white fw-bold">Modular Platform</h6>
+                                <p class="small text-muted mb-0">Architecture ready for expansion.</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-dark bg-opacity-50 rounded-3 text-start">
+                                <i class="bi bi-lightning-charge text-success fs-3 mb-2 d-block"></i>
+                                <h6 class="mb-1 text-white fw-bold">Fast Access</h6>
+                                <p class="small text-muted mb-0">Instant portal interaction.</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-dark bg-opacity-50 rounded-3 text-start">
+                                <i class="bi bi-phone text-primary fs-3 mb-2 d-block"></i>
+                                <h6 class="mb-1 text-white fw-bold">Fully Responsive</h6>
+                                <p class="small text-muted mb-0">Mobile & desktop ready.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- University Highlights -->
+<section class="py-5 bg-white border-bottom">
+    <div class="container py-3">
+        <div class="text-center mb-4">
+            <h6 class="text-primary text-uppercase fw-bold letter-spacing-1 small">Institutional Scope</h6>
+            <h2 class="fw-bold">CampusHub At A Glance</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.departments }}</div>
+                    <div class="stat-label">Academic Departments</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.programs }}+</div>
+                    <div class="stat-label">Degree Programs</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.students|filesizeformat|slice:":2" }}k+</div>
+                    <div class="stat-label">Enrolled Students</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.faculty }}+</div>
+                    <div class="stat-label">Distinguished Faculty</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Feature Section -->
+<section class="py-5 bg-light">
+    <div class="container py-4">
+        <div class="row text-center mb-5">
+            <div class="col-lg-8 mx-auto">
+                <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-2">Core Platform Modules</span>
+                <h2 class="fw-bold">Designed For Every University Need</h2>
+                <p class="text-muted">Explore how CampusHub organizes institutional workflows into a clean, modern digital environment.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for feature in features %}
+            <div class="col-md-6 col-lg-3">
+                <div class="card card-custom h-100 p-4">
+                    <div class="icon-circle">
+                        <i class="bi {{ feature.icon }}"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">{{ feature.title }}</h5>
+                    <p class="text-muted small mb-0">{{ feature.description }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- About Preview -->
+<section class="py-5 bg-white border-top border-bottom">
+    <div class="container py-3">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-6">
+                <div class="pe-lg-4">
+                    <span class="badge bg-secondary-subtle text-secondary fw-bold px-3 py-2 rounded-pill mb-2">About The Platform</span>
+                    <h2 class="fw-bold mb-3">Empowering Higher Education Digital Infrastructure</h2>
+                    <p class="text-muted mb-3">
+                        CampusHub represents a forward-thinking portal solution engineered to replace fragmented legacy software. By uniting authentication, role governance, and academic resources under one roof, we provide an intuitive experience for every member of the academic community.
+                    </p>
+                    <ul class="list-unstyled mb-4">
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <span class="fw-medium">Role-tailored access for Students, Faculty, and Administrators</span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <span class="fw-medium">Built-in authentication and security best practices</span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <span class="fw-medium">Scalable structure ready for academic and administrative modules</span>
+                        </li>
+                    </ul>
+                    <a href="{% url 'core:about' %}" class="btn btn-outline-primary fw-semibold">
+                        Read Full Mission <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="p-4 bg-dark text-white rounded-4 shadow-sm border border-secondary">
+                    <h4 class="fw-bold mb-3 text-light">Why Choose CampusHub?</h4>
+                    <div class="d-flex gap-3 mb-3">
+                        <div class="text-primary fs-3"><i class="bi bi-speedometer"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Streamlined User Experience</h6>
+                            <p class="small text-secondary mb-0">Clean interface with zero clutter, responsive navigation, and fast page response times.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 mb-3">
+                        <div class="text-info fs-3"><i class="bi bi-shield-lock"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Enterprise-Grade Security</h6>
+                            <p class="small text-secondary mb-0">Strict Django CSRF protection, salted password hashing, and session governance.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <div class="text-warning fs-3"><i class="bi bi-layers"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Modular & Future-Proof</h6>
+                            <p class="small text-secondary mb-0">Architected from day one to integrate future academic features cleanly.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call To Action -->
+<section class="py-5 text-white" style="background: linear-gradient(135deg, var(--ch-blue-primary), var(--ch-navy-dark));">
+    <div class="container text-center py-4">
+        <h2 class="fw-bold mb-3">Ready to Access Your Smart Campus Portal?</h2>
+        <p class="lead mb-4 text-light opacity-90 mx-auto" style="max-width: 650px;">
+            Log in to your account or register today to access your personalized campus dashboard and administrative services.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            {% if not user.is_authenticated %}
+                <a href="{% url 'accounts:register' %}" class="btn btn-warning btn-lg fw-bold px-4 shadow">
+                    <i class="bi bi-person-plus me-1"></i> Register Account
+                </a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-lg fw-semibold px-4">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Portal Login
+                </a>
+            {% else %}
+                {% if user.profile.role == 'student' %}
+                    <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-warning btn-lg fw-bold px-4 shadow">
+                        <i class="bi bi-speedometer2 me-1"></i> Open Student Dashboard
+                    </a>
+                {% elif user.profile.role == 'faculty' %}
+                    <a href="{% url 'accounts:faculty_dashboard' %}" class="btn btn-warning btn-lg fw-bold px-4 shadow">
+                        <i class="bi bi-speedometer2 me-1"></i> Open Faculty Dashboard
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

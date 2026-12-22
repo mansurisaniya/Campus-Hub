@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ event.title }} – Campus Events – CampusHub{% endblock %}
+
+{% block extra_head %}
+<style>
+.event-detail-poster {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: 14px;
+}
+.event-detail-poster-placeholder {
+    width: 100%;
+    height: 260px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    background: linear-gradient(135deg, var(--ch-navy-medium), var(--ch-blue-primary));
+    color: rgba(255,255,255,0.25);
+}
+.detail-meta-card {
+    background: #fff;
+    border: 1px solid var(--ch-card-border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    position: sticky;
+    top: 80px;
+}
+.detail-meta-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.9rem;
+}
+.detail-meta-row:last-child { border-bottom: none; }
+.detail-meta-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 8px;
+    background: var(--ch-blue-light);
+    color: var(--ch-blue-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+.event-status-bar {
+    border-radius: 10px;
+    padding: 0.85rem 1.25rem;
+    font-weight: 600;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+}
+.status-upcoming { background:#dbeafe; color:#1d4ed8; }
+.status-ongoing  { background:#dcfce7; color:#15803d; }
+.status-past     { background:#f1f5f9; color:#475569; }
+
+.cat-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: inline-block;
+}
+.cat-Seminar     { background:#ede9fe; color:#6d28d9; }
+.cat-Workshop    { background:#fef3c7; color:#92400e; }
+.cat-Technical   { background:#dbeafe; color:#1e40af; }
+.cat-Cultural    { background:#fce7f3; color:#9d174d; }
+.cat-Sports      { background:#dcfce7; color:#15803d; }
+.cat-Competition { background:#ffedd5; color:#c2410c; }
+.cat-Other       { background:#f1f5f9; color:#475569; }
+
+.event-description {
+    font-size: 0.97rem;
+    line-height: 1.8;
+    color: var(--ch-text-main);
+    white-space: pre-wrap;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb Banner -->
+<section class="page-header-banner">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2" style="font-size:0.82rem;opacity:0.7;">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-white text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}" class="text-white text-decoration-none">Events</a></li>
+                <li class="breadcrumb-item active text-white">{{ event.title|truncatechars:50 }}</li>
+            </ol>
+        </nav>
+        <h1 class="text-white fw-800 mb-1" style="font-size:1.8rem;line-height:1.3;">{{ event.title }}</h1>
+        <div class="d-flex align-items-center gap-2 flex-wrap mt-2">
+            <span class="cat-badge cat-{{ event.category }}">{{ event.category }}</span>
+            <span class="text-white small" style="opacity:0.7;">
+                <i class="bi bi-calendar3 me-1"></i>{{ event.start_datetime|date:"l, d F Y" }}
+            </span>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-5">
+
+            <!-- ── Left: Description & Poster ── -->
+            <div class="col-lg-7">
+
+                <!-- Status Bar -->
+                {% if is_ongoing %}
+                    <div class="event-status-bar status-ongoing">
+                        <i class="bi bi-circle-fill" style="font-size:0.55rem;animation:blink 1.2s infinite;"></i>
+                        This event is happening right now!
+                    </div>
+                {% elif is_past %}
+                    <div class="event-status-bar status-past">
+                        <i class="bi bi-clock-history"></i> This event has ended.
+                    </div>
+                {% else %}
+                    <div class="event-status-bar status-upcoming">
+                        <i class="bi bi-alarm"></i>
+                        Upcoming — starts {{ event.start_datetime|date:"d M Y" }} at {{ event.start_datetime|time:"g:i A" }}
+                    </div>
+                {% endif %}
+
+                {% if registration_message %}
+                    {% with tag=registration_message.0 msg=registration_message.1 %}
+                        {% if tag == 'success' %}
+                            <div class="alert alert-success" role="alert">{{ msg }}</div>
+                        {% elif tag == 'error' %}
+                            <div class="alert alert-danger" role="alert">{{ msg }}</div>
+                        {% else %}
+                            <div class="alert alert-info" role="alert">{{ msg }}</div>
+                        {% endif %}
+                    {% endwith %}
+                {% endif %}
+
+                {% if is_upcoming and not is_past %}
+                    {% if has_student_profile %}
+                        {% if is_registered %}
+                            <div class="alert alert-primary" role="alert">
+                                You are already registered for this event.
+                            </div>
+                        {% else %}
+                            <form method="post" class="mb-4">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary btn-lg fw-600">Register for Event</button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-warning" role="alert">
+                            <a href="{% url 'accounts:login' %}" class="alert-link">Log in</a> as a student to register.
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-secondary" role="alert">Registration is closed for this event.</div>
+                {% endif %}
+
+                <!-- Poster -->
+                {% if event.poster %}
+                    <img src="{{ event.poster.url }}" alt="{{ event.title }} poster" class="event-detail-poster mb-4">
+                {% else %}
+                    <img src="{% static 'events/posters/'|add:event.category|lower|add:'.png' %}" alt="{{ event.title }} placeholder" class="event-detail-poster mb-4">
+                {% endif %}
+
+                <!-- Description -->
+                <h4 class="fw-700 text-dark mb-3">About This Event</h4>
+                <div class="event-description">{{ event.description }}</div>
+
+            </div>
+
+            <!-- ── Right: Meta Card ── -->
+            <div class="col-lg-5">
+                <div class="detail-meta-card shadow-sm">
+                    <h5 class="fw-700 text-dark mb-0">Event Details</h5>
+                    <p class="text-muted small mb-3 mt-1">All times are in local time</p>
+
+                    <!-- Date & Time -->
+                    <div class="detail-meta-row">
+                        <div class="detail-meta-icon"><i class="bi bi-calendar3"></i></div>
+                        <div>
+                            <div class="fw-600 text-dark">Date</div>
+                            <div class="text-muted">{{ event.start_datetime|date:"l, d F Y" }}</div>
+                        </div>
+                    </div>
+
+                    <div class="detail-meta-row">
+                        <div class="detail-meta-icon"><i class="bi bi-clock"></i></div>
+                        <div>
+                            <div class="fw-600 text-dark">Time</div>
+                            <div class="text-muted">
+                                {{ event.start_datetime|time:"g:i A" }} – {{ event.end_datetime|time:"g:i A" }}
+                                <span class="text-muted small">({{ event.duration_hours }} hr{{ event.duration_hours|pluralize }})</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Venue -->
+                    <div class="detail-meta-row">
+                        <div class="detail-meta-icon"><i class="bi bi-geo-alt"></i></div>
+                        <div>
+                            <div class="fw-600 text-dark">Venue</div>
+                            <div class="text-muted">{{ event.venue }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="detail-meta-row">
+                        <div class="detail-meta-icon"><i class="bi bi-tag"></i></div>
+                        <div>
+                            <div class="fw-600 text-dark">Category</div>
+                            <div><span class="cat-badge cat-{{ event.category }}">{{ event.category }}</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Organizer -->
+                    {% if event.organizer %}
+                    <div class="detail-meta-row">
+                        <div class="detail-meta-icon"><i class="bi bi-person-circle"></i></div>
+                        <div>
+                            <div class="fw-600 text-dark">Organizer</div>
+                            <div class="text-muted">{{ event.organizer.get_full_name|default:event.organizer.username }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Department -->
+                    {% if event.department %}
+                    <div class="detail-meta-row">
+                        <div class="detail-meta-icon"><i class="bi bi-building"></i></div>
+                        <div>
+                            <div class="fw-600 text-dark">Department</div>
+                            <div class="text-muted">{{ event.department.name }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Capacity -->
+                    {% if event.max_capacity %}
+                    <div class="detail-meta-row">
+                        <div class="detail-meta-icon"><i class="bi bi-people"></i></div>
+                        <div>
+                            <div class="fw-600 text-dark">Capacity</div>
+                            <div class="text-muted">{{ event.max_capacity }} participants</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Registration Deadline -->
+                    {% if event.registration_deadline %}
+                    <div class="detail-meta-row">
+                        <div class="detail-meta-icon" style="background:#fef3c7;color:#b45309;"><i class="bi bi-alarm"></i></div>
+                        <div>
+                            <div class="fw-600 text-dark">Registration Deadline</div>
+                            <div class="text-muted">
+                                {{ event.registration_deadline|date:"d M Y" }} at {{ event.registration_deadline|time:"g:i A" }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Back Button -->
+                    <div class="mt-4">
+                        <a href="{% url 'events:event_list' %}" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-arrow-left me-1"></i> Back to All Events
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<style>
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+</style>
+{% endblock %}

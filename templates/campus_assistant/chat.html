@@ -1,0 +1,260 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>Campus Assistant – CampusHub</title>
+  <link rel="icon" type="image/png" href="{% static 'images/campushub_icon.png' %}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="{% static 'campus_assistant/css/chat.css' %}?v=7" />
+</head>
+<body>
+  <div class="assistant-shell" id="assistant-container" data-api-url="{% url 'campus_assistant:chat_api' %}">
+    <!-- Sidebar Navigation -->
+    <aside class="assistant-sidebar" id="assistant-sidebar" aria-label="Assistant navigation">
+      <div class="sidebar-top">
+        <a href="{% url 'core:home' %}" class="sidebar-brand">
+          <img src="{% static 'images/campushub_icon.png' %}" alt="CampusHub Logo" width="36" height="36" class="brand-logo-img" style="width: 36px; height: 36px; border-radius: 10px; object-fit: contain; background: #ffffff; padding: 2px;" />
+          <span class="brand-text">
+            <span class="brand-name">CampusHub</span>
+            <span class="brand-tag">AI Assistant</span>
+          </span>
+        </a>
+        <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close sidebar">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <button type="button" class="new-chat-btn sidebar-new-chat" id="new-chat-btn">
+        <i class="bi bi-plus-lg"></i>
+        <span>New Chat</span>
+      </button>
+
+      <div class="sidebar-search">
+        <i class="bi bi-search"></i>
+        <input type="search" id="topic-search" placeholder="Search topics..." aria-label="Search campus topics" autocomplete="off" />
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- Recent Chats -->
+        <div class="sidebar-section" id="recent-chats-section" style="display:none;">
+          <div class="sidebar-section-header">
+            <span class="sidebar-label">Recent Chats</span>
+            <button type="button" class="clear-history-btn" id="clear-history-btn" title="Clear chat history">Clear</button>
+          </div>
+          <ul id="recent-chats-list" class="recent-chats-list"></ul>
+        </div>
+
+        <!-- Quick Topics -->
+        <div class="sidebar-section">
+          <button type="button" class="sidebar-topics-toggle" id="sidebar-topics-toggle" aria-expanded="true" aria-controls="sidebar-topics-list">
+            <span>Quick Topics</span>
+            <i class="bi bi-chevron-down toggle-chevron"></i>
+          </button>
+          <ul id="sidebar-topics-list" class="sidebar-topics-list">
+            <li><button type="button" class="topic-item" data-topic="Admissions"><i class="bi bi-mortarboard"></i><span>Admissions</span></button></li>
+            <li><button type="button" class="topic-item" data-topic="Departments &amp; Courses"><i class="bi bi-journal-bookmark"></i><span>Departments &amp; Courses</span></button></li>
+            <li><button type="button" class="topic-item" data-topic="Scholarships"><i class="bi bi-award"></i><span>Scholarships</span></button></li>
+            <li><button type="button" class="topic-item" data-topic="Fees &amp; Payments"><i class="bi bi-credit-card"></i><span>Fees &amp; Payments</span></button></li>
+            <li><button type="button" class="topic-item" data-topic="Academic Calendar"><i class="bi bi-calendar-event"></i><span>Academic Calendar</span></button></li>
+            <li><button type="button" class="topic-item" data-topic="Events &amp; Activities"><i class="bi bi-calendar2-week"></i><span>Events &amp; Activities</span></button></li>
+            <li><button type="button" class="topic-item" data-topic="Campus Facilities"><i class="bi bi-building"></i><span>Campus Facilities</span></button></li>
+            <li><button type="button" class="topic-item" data-topic="Library Information"><i class="bi bi-book"></i><span>Library Information</span></button></li>
+            <li><button type="button" class="topic-item" data-topic="Document Center"><i class="bi bi-folder2-open"></i><span>Document Center</span></button></li>
+            <li><button type="button" class="topic-item" data-topic="Faculty Information"><i class="bi bi-people"></i><span>Faculty Information</span></button></li>
+            <li><button type="button" class="topic-item" data-topic="Rules &amp; Regulations"><i class="bi bi-shield-check"></i><span>Rules &amp; Regulations</span></button></li>
+            <li><button type="button" class="topic-item" data-topic="Career &amp; Placements"><i class="bi bi-briefcase"></i><span>Career &amp; Placements</span></button></li>
+            <li><button type="button" class="topic-item" data-topic="University News"><i class="bi bi-newspaper"></i><span>University News</span></button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <a href="{% url 'core:home' %}" class="back-dashboard">
+          <i class="bi bi-arrow-left"></i>
+          <span>Back to Portal</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile Backdrop -->
+    <div class="sidebar-overlay" id="overlay"></div>
+
+    <!-- Main Workspace -->
+    <main class="assistant-main">
+      <header class="assistant-header">
+        <div class="header-left">
+          <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">
+            <i class="bi bi-list"></i>
+          </button>
+          <div class="assistant-identity">
+            <span class="assistant-avatar"><i class="bi bi-robot"></i></span>
+            <div>
+              <h1 class="assistant-title">Campus Assistant</h1>
+              <p class="assistant-status"><span class="status-dot"></span>Instant campus information</p>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Light/Dark theme" aria-label="Toggle Light or Dark theme">
+            <i class="bi bi-moon-stars" id="theme-toggle-icon"></i>
+          </button>
+          <button type="button" class="header-new-chat-btn" id="header-new-chat-btn" title="Start a new chat">
+            <i class="bi bi-arrow-counterclockwise"></i>
+            <span>New Chat</span>
+          </button>
+          <a href="{% url 'core:home' %}" class="header-home-link" title="Back to CampusHub Portal">
+            <i class="bi bi-house-door"></i>
+            <span>Portal</span>
+          </a>
+        </div>
+      </header>
+
+      <div class="assistant-body" id="assistant-body">
+        <!-- Welcome Screen -->
+        <section id="welcome-screen" class="welcome-screen">
+          <div class="welcome-hero">
+            <div class="welcome-badge">
+              <i class="bi bi-stars"></i>
+              <span>CampusHub Smart Helpdesk</span>
+            </div>
+            <h2 class="welcome-title">How can I help you today?</h2>
+            <p class="welcome-msg">Ask any question about admissions, courses, scholarships, campus events, or pick a topic below.</p>
+          </div>
+
+          <div class="category-grid" id="category-grid">
+            <button type="button" class="topic-card" data-topic="Admissions">
+              <span class="card-icon"><i class="bi bi-mortarboard"></i></span>
+              <span class="card-content">
+                <span class="card-title">Admissions</span>
+                <span class="card-desc">Process, programs &amp; how to apply</span>
+              </span>
+            </button>
+
+            <button type="button" class="topic-card" data-topic="Departments &amp; Courses">
+              <span class="card-icon"><i class="bi bi-journal-bookmark"></i></span>
+              <span class="card-content">
+                <span class="card-title">Departments &amp; Courses</span>
+                <span class="card-desc">Explore active departments &amp; degrees</span>
+              </span>
+            </button>
+
+            <button type="button" class="topic-card" data-topic="Scholarships">
+              <span class="card-icon"><i class="bi bi-award"></i></span>
+              <span class="card-content">
+                <span class="card-title">Scholarships</span>
+                <span class="card-desc">Funding options &amp; eligibility</span>
+              </span>
+            </button>
+
+            <button type="button" class="topic-card" data-topic="Fees &amp; Payments">
+              <span class="card-icon"><i class="bi bi-credit-card"></i></span>
+              <span class="card-content">
+                <span class="card-title">Fees &amp; Payments</span>
+                <span class="card-desc">Tuition structure &amp; payment info</span>
+              </span>
+            </button>
+
+            <button type="button" class="topic-card" data-topic="Academic Calendar">
+              <span class="card-icon"><i class="bi bi-calendar-event"></i></span>
+              <span class="card-content">
+                <span class="card-title">Academic Calendar</span>
+                <span class="card-desc">Key semester dates &amp; holidays</span>
+              </span>
+            </button>
+
+            <button type="button" class="topic-card" data-topic="Events &amp; Activities">
+              <span class="card-icon"><i class="bi bi-calendar2-week"></i></span>
+              <span class="card-content">
+                <span class="card-title">Events &amp; Activities</span>
+                <span class="card-desc">Upcoming workshops &amp; campus fests</span>
+              </span>
+            </button>
+
+            <button type="button" class="topic-card" data-topic="Campus Facilities">
+              <span class="card-icon"><i class="bi bi-building"></i></span>
+              <span class="card-content">
+                <span class="card-title">Campus Facilities</span>
+                <span class="card-desc">Hostels, labs, cafeteria &amp; services</span>
+              </span>
+            </button>
+
+            <button type="button" class="topic-card" data-topic="Library Information">
+              <span class="card-icon"><i class="bi bi-book"></i></span>
+              <span class="card-content">
+                <span class="card-title">Library Information</span>
+                <span class="card-desc">Books, catalog &amp; library timings</span>
+              </span>
+            </button>
+
+            <button type="button" class="topic-card" data-topic="Faculty Information">
+              <span class="card-icon"><i class="bi bi-people"></i></span>
+              <span class="card-content">
+                <span class="card-title">Faculty Information</span>
+                <span class="card-desc">Professors &amp; department directory</span>
+              </span>
+            </button>
+
+            <button type="button" class="topic-card" data-topic="Rules &amp; Regulations">
+              <span class="card-icon"><i class="bi bi-shield-check"></i></span>
+              <span class="card-content">
+                <span class="card-title">Rules &amp; Regulations</span>
+                <span class="card-desc">University guidelines &amp; policies</span>
+              </span>
+            </button>
+
+            <button type="button" class="topic-card" data-topic="Career &amp; Placements">
+              <span class="card-icon"><i class="bi bi-briefcase"></i></span>
+              <span class="card-content">
+                <span class="card-title">Career &amp; Placements</span>
+                <span class="card-desc">Internships &amp; job opportunities</span>
+              </span>
+            </button>
+
+            <button type="button" class="topic-card" data-topic="University News">
+              <span class="card-icon"><i class="bi bi-newspaper"></i></span>
+              <span class="card-content">
+                <span class="card-title">Achievements &amp; News</span>
+                <span class="card-desc">Latest notices &amp; announcements</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Active Conversation -->
+        <section id="chat-section" class="chat-section" style="display:none;" aria-live="polite"></section>
+      </div>
+
+      <!-- Composer Bar -->
+      <footer class="composer-bar">
+        <div class="composer-inner">
+          <div class="input-wrapper">
+            <textarea
+              id="chat-input"
+              placeholder="Ask anything about CampusHub..."
+              rows="1"
+              maxlength="500"
+              aria-label="Ask a question"
+            ></textarea>
+            <button type="button" id="send-btn" aria-label="Send message" disabled>
+              <i class="bi bi-send-fill"></i>
+            </button>
+          </div>
+          <div class="composer-hint">
+            <span>Press <strong>Enter</strong> to send, <strong>Shift + Enter</strong> for a new line</span>
+            <span id="char-count" class="char-count">0 / 500</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  {{ categories|json_script:"categories-data" }}
+  <script src="{% static 'campus_assistant/js/chat.js' %}?v=6"></script>
+</body>
+</html>

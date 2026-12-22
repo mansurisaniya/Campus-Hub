@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Enroll Applicant as Student – {{ admission.applicant_name }} – CampusHub{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <h1 class="display-6 fw-bold mb-2">Confirm Student Enrollment</h1>
+        <p class="lead text-light opacity-75 mb-0">Transform approved applicant record into active CampusHub Student account.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="card card-custom p-4 p-md-5 bg-white shadow-sm border-top border-success border-4">
+                    <div class="text-center mb-4">
+                        <div class="icon-circle bg-success-subtle text-success mx-auto mb-2" style="width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px;">
+                            <i class="bi bi-person-check-fill"></i>
+                        </div>
+                        <h4 class="fw-bold text-dark mb-1">Create Student Profile & Matriculate</h4>
+                        <p class="text-muted small">You are about to officially enroll this applicant as an active university student.</p>
+                    </div>
+
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered small">
+                            <tbody>
+                                <tr>
+                                    <th class="bg-light text-muted w-40">Applicant Name:</th>
+                                    <td class="fw-bold text-dark">{{ admission.applicant_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light text-muted">Application Number:</th>
+                                    <td class="font-monospace text-primary fw-bold">{{ admission.application_number }}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light text-muted">Email Address:</th>
+                                    <td class="text-dark">{{ admission.email }}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light text-muted">Department:</th>
+                                    <td class="text-dark">{{ admission.department.name }}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light text-muted">Degree Program:</th>
+                                    <td class="fw-bold text-primary">{{ admission.program.name }} ({{ admission.program.code }})</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light text-muted">Admission Status:</th>
+                                    <td><span class="badge bg-success">{{ admission.status }}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert alert-info py-2.5 px-3 small mb-4">
+                        <i class="bi bi-info-circle-fill me-1"></i>
+                        A new User account with role <strong>Student</strong> and unique <strong>Student ID (STU-2026-XXX)</strong> will be generated automatically.
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <a href="{% url 'admissions:admin_detail' admission.pk %}" class="btn btn-outline-secondary fw-semibold">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success fw-bold px-4 py-2 shadow-sm">
+                                <i class="bi bi-check2-circle me-1"></i> Confirm & Enroll Student
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

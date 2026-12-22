@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Academic Programs – CampusHub Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header Banner -->
+<section class="page-header-banner">
+    <div class="container">
+        <span class="badge bg-primary px-3 py-2 rounded-pill mb-2">Degree Offerings</span>
+        <h1 class="display-5 fw-bold mb-2">Academic Programs</h1>
+        <p class="lead text-light opacity-75 mb-0">Browse Undergraduate, Postgraduate, and Doctoral degree courses.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Search & Filter Bar -->
+        <div class="filter-bar">
+            <form method="get" action="{% url 'academics:program_list' %}" class="row g-3">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="q" class="form-control" placeholder="Search program name or code..." value="{{ query }}">
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="department" class="form-select">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.pk }}" {% if selected_department == dept.pk|stringformat:"i" %}selected{% endif %}>
+                                {{ dept.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <select name="degree" class="form-select">
+                        <option value="">All Degrees</option>
+                        {% for code, label in degree_choices %}
+                            <option value="{{ code }}" {% if selected_degree == code %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-funnel me-1"></i> Filter
+                    </button>
+                    {% if query or selected_department or selected_degree %}
+                        <a href="{% url 'academics:program_list' %}" class="btn btn-outline-secondary fw-semibold">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Programs Grid -->
+        {% if page_obj.object_list %}
+            <div class="row g-4 mb-4">
+                {% for prog in page_obj.object_list %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-custom h-100 p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="badge bg-primary-subtle text-primary font-monospace px-2.5 py-1 rounded fs-7">
+                                {{ prog.code }}
+                            </span>
+                            <span class="badge-degree">{{ prog.get_degree_type_display }}</span>
+                        </div>
+                        
+                        <h4 class="fw-bold mb-2 text-dark">{{ prog.name }}</h4>
+                        <p class="small text-primary fw-semibold mb-3">
+                            <i class="bi bi-building me-1"></i> {{ prog.department.name }}
+                        </p>
+                        
+                        <p class="text-muted small mb-4 flex-grow-1">{{ prog.description|truncatewords:20 }}</p>
+
+                        <div class="bg-light p-3 rounded-3 mb-3 border">
+                            <div class="row text-center">
+                                <div class="col-6 border-end">
+                                    <div class="text-muted fs-7">Duration</div>
+                                    <div class="fw-bold text-dark small"><i class="bi bi-clock me-1 text-primary"></i> {{ prog.duration }}</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted fs-7">Tuition Fee</div>
+                                    <div class="fw-bold text-dark small">₹{{ prog.fees }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'academics:program_detail' prog.pk %}" class="btn btn-outline-primary w-100 fw-semibold">
+                            View Program Details <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Program pagination">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&department={{ selected_department }}&degree={{ selected_degree }}">Previous</a>
+                        </li>
+                    {% endif %}
+
+                    {% for i in page_obj.paginator.page_range %}
+                        <li class="page-item {% if page_obj.number == i %}active{% endif %}">
+                            <a class="page-link" href="?page={{ i }}&q={{ query }}&department={{ selected_department }}&degree={{ selected_degree }}">{{ i }}</a>
+                        </li>
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&department={{ selected_department }}&degree={{ selected_degree }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="card card-custom p-5 text-center my-4">
+                <i class="bi bi-journal-x text-muted display-4 mb-3"></i>
+                <h4 class="fw-bold">No Programs Found</h4>
+                <p class="text-muted">No academic programs match your selected criteria.</p>
+                <div>
+                    <a href="{% url 'academics:program_list' %}" class="btn btn-primary fw-semibold">Reset Filters</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

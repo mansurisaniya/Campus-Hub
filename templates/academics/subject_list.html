@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Subject Directory – CampusHub Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header Banner -->
+<section class="page-header-banner">
+    <div class="container">
+        <span class="badge bg-primary px-3 py-2 rounded-pill mb-2">Curriculum Catalog</span>
+        <h1 class="display-5 fw-bold mb-2">Academic Subjects & Modules</h1>
+        <p class="lead text-light opacity-75 mb-0">Browse subject modules across all programs and semester levels.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <form method="get" action="{% url 'academics:subject_list' %}" class="row g-3">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="q" class="form-control" placeholder="Search subject code or name..." value="{{ query }}">
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="program" class="form-select">
+                        <option value="">All Programs</option>
+                        {% for prog in programs %}
+                            <option value="{{ prog.pk }}" {% if selected_program == prog.pk|stringformat:"i" %}selected{% endif %}>
+                                {{ prog.code }} - {{ prog.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <select name="semester" class="form-select">
+                        <option value="">All Semesters</option>
+                        {% for sem in "12345678" %}
+                            <option value="{{ sem }}" {% if selected_semester == sem %}selected{% endif %}>
+                                Semester {{ sem }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-funnel me-1"></i> Filter
+                    </button>
+                    {% if query or selected_program or selected_semester %}
+                        <a href="{% url 'academics:subject_list' %}" class="btn btn-outline-secondary fw-semibold">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Subjects Table -->
+        {% if page_obj.object_list %}
+            <div class="card card-custom shadow-sm mb-4">
+                <div class="table-responsive">
+                    <table class="table table-hover table-custom mb-0">
+                        <thead>
+                            <tr>
+                                <th>Subject Code</th>
+                                <th>Subject Title</th>
+                                <th>Program</th>
+                                <th>Department</th>
+                                <th>Semester</th>
+                                <th>Credits</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sub in page_obj.object_list %}
+                                <tr>
+                                    <td class="font-monospace fw-bold text-primary">{{ sub.code }}</td>
+                                    <td class="fw-semibold text-dark">{{ sub.name }}</td>
+                                    <td>
+                                        <a href="{% url 'academics:program_detail' sub.program.pk %}" class="text-decoration-none text-dark fw-medium">
+                                            {{ sub.program.name }} ({{ sub.program.code }})
+                                        </a>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border">{{ sub.program.department.code }}</span></td>
+                                    <td><span class="badge bg-info-subtle text-info border">Semester {{ sub.semester }}</span></td>
+                                    <td><span class="badge bg-success-subtle text-success border">{{ sub.credits }} Credits</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Subject pagination">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&program={{ selected_program }}&semester={{ selected_semester }}">Previous</a>
+                        </li>
+                    {% endif %}
+
+                    {% for i in page_obj.paginator.page_range %}
+                        <li class="page-item {% if page_obj.number == i %}active{% endif %}">
+                            <a class="page-link" href="?page={{ i }}&q={{ query }}&program={{ selected_program }}&semester={{ selected_semester }}">{{ i }}</a>
+                        </li>
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&program={{ selected_program }}&semester={{ selected_semester }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="card card-custom p-5 text-center my-4">
+                <i class="bi bi-book-half text-muted display-4 mb-3"></i>
+                <h4 class="fw-bold">No Subjects Found</h4>
+                <p class="text-muted">No academic subjects match your filter selection.</p>
+                <div>
+                    <a href="{% url 'academics:subject_list' %}" class="btn btn-primary fw-semibold">Reset Filters</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

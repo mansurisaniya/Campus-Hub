@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}System Admin Dashboard – CampusHub Portal{% endblock %}
+
+{% block content %}
+<section class="bg-dark text-white py-4 position-relative" style="background: linear-gradient(135deg, var(--ch-navy-dark), var(--ch-navy-medium));">
+    <div class="container">
+        <div class="row align-items-center gy-3">
+            <div class="col-md-8">
+                <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-2">System Administrator</span>
+                <h2 class="fw-bold mb-1">CampusHub Control Center</h2>
+                <p class="text-light opacity-75 mb-0 small">
+                    <i class="bi bi-shield-lock me-1"></i> Real-time Database Metrics & Academic Operations Oversight
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="/admin/" class="btn btn-warning btn-sm fw-bold me-2 shadow-sm">
+                    <i class="bi bi-sliders me-1"></i> Open Django Admin
+                </a>
+                <a href="{% url 'accounts:logout' %}" class="btn btn-outline-light btn-sm fw-semibold">
+                    <i class="bi bi-box-arrow-right me-1"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <!-- Real Database Stat Metric Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-6 col-md-4 col-lg-2.4" style="flex: 0 0 20%; max-width: 20%;">
+                <div class="card card-custom p-3 bg-white text-center border-top border-primary border-4">
+                    <div class="stat-number text-primary fs-3">{{ stats.total_departments }}</div>
+                    <div class="stat-label fs-7">Departments</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2.4" style="flex: 0 0 20%; max-width: 20%;">
+                <div class="card card-custom p-3 bg-white text-center border-top border-success border-4">
+                    <div class="stat-number text-success fs-3">{{ stats.total_programs }}</div>
+                    <div class="stat-label fs-7">Programs</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2.4" style="flex: 0 0 20%; max-width: 20%;">
+                <div class="card card-custom p-3 bg-white text-center border-top border-warning border-4">
+                    <div class="stat-number text-warning fs-3">{{ stats.total_subjects }}</div>
+                    <div class="stat-label fs-7">Subjects</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2.4" style="flex: 0 0 20%; max-width: 20%;">
+                <div class="card card-custom p-3 bg-white text-center border-top border-info border-4">
+                    <div class="stat-number text-info fs-3">{{ stats.total_students }}</div>
+                    <div class="stat-label fs-7">Students</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2.4" style="flex: 0 0 20%; max-width: 20%;">
+                <div class="card card-custom p-3 bg-white text-center border-top border-danger border-4">
+                    <div class="stat-number text-danger fs-3">{{ stats.total_faculty }}</div>
+                    <div class="stat-label fs-7">Faculty</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Academic Operation Stat Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border">
+                    <div class="text-muted fs-7">Total Enrollments</div>
+                    <div class="fw-bold text-dark fs-4 mt-1">{{ stats.total_enrollments }} Active</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border">
+                    <div class="text-muted fs-7">Attendance Logs</div>
+                    <div class="fw-bold text-dark fs-4 mt-1">{{ stats.total_attendance_records }} Records</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border">
+                    <div class="text-muted fs-7">Published Assignments</div>
+                    <div class="fw-bold text-dark fs-4 mt-1">{{ stats.total_assignments }} Active</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border">
+                    <div class="text-muted fs-7">Study Materials</div>
+                    <div class="fw-bold text-dark fs-4 mt-1">{{ stats.total_materials }} Resources</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Academic Operation Stat Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border border-top border-primary border-4 shadow-sm">
+                    <div class="text-muted fs-7">Examinations</div>
+                    <div class="fw-bold text-primary fs-3 mt-1">{{ stats.total_examinations }} Total</div>
+                    <a href="{% url 'academics:admin_examinations' %}" class="small text-primary text-decoration-none fw-semibold">Manage Exams <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border border-top border-warning border-4 shadow-sm">
+                    <div class="text-muted fs-7">Pending Result Approvals</div>
+                    <div class="fw-bold text-warning fs-3 mt-1">{{ stats.pending_result_approvals }} Records</div>
+                    <a href="{% url 'academics:admin_result_approval' %}" class="small text-warning text-decoration-none fw-semibold">Review Results <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border border-top border-success border-4 shadow-sm">
+                    <div class="text-muted fs-7">Published Results</div>
+                    <div class="fw-bold text-success fs-3 mt-1">{{ stats.published_results_count }} Records</div>
+                    <a href="{% url 'academics:admin_result_approval' %}?status=Published" class="small text-success text-decoration-none fw-semibold">View Published <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border border-top border-info border-4 shadow-sm">
+                    <div class="text-muted fs-7">Scholarship Applications</div>
+                    <div class="fw-bold text-info fs-3 mt-1">Manage</div>
+                    <a href="{% url 'academics:admin_scholarship_applications' %}" class="small text-info text-decoration-none fw-semibold">Review <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border border-top border-info border-4 shadow-sm">
+                    <div class="text-muted fs-7">Average Performance</div>
+                    <div class="fw-bold text-info fs-3 mt-1">{{ stats.average_student_performance }} / 100</div>
+                    <a href="{% url 'academics:academic_analytics' %}" class="small text-info text-decoration-none fw-semibold">View Analytics <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Phase 5: Admissions & Grievances Stats -->
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-mortarboard-fill text-warning me-2"></i>Phase 5: Admissions & Grievances Overview</h5>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-warning border-4 shadow-sm">
+                    <div class="stat-number text-warning fs-3">{{ stats.total_admissions }}</div>
+                    <div class="stat-label fs-7">Total Applications</div>
+                    <a href="{% url 'admissions:admin_dashboard' %}" class="small text-warning text-decoration-none fw-semibold">Manage <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-primary border-4 shadow-sm">
+                    <div class="stat-number text-primary fs-3">{{ stats.pending_admissions }}</div>
+                    <div class="stat-label fs-7">Pending Review</div>
+                    <a href="{% url 'admissions:admin_dashboard' %}?status=Submitted" class="small text-primary text-decoration-none fw-semibold">Review <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-success border-4 shadow-sm">
+                    <div class="stat-number text-success fs-3">{{ stats.approved_admissions }}</div>
+                    <div class="stat-label fs-7">Approved</div>
+                    <a href="{% url 'admissions:admin_dashboard' %}?status=Approved" class="small text-success text-decoration-none fw-semibold">View <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-danger border-4 shadow-sm">
+                    <div class="stat-number text-danger fs-3">{{ stats.new_grievances }}</div>
+                    <div class="stat-label fs-7">New Grievances</div>
+                    <a href="{% url 'grievances:admin_dashboard' %}?status=Submitted" class="small text-danger text-decoration-none fw-semibold">Review <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-danger border-4 shadow-sm">
+                    <div class="stat-number text-danger fs-3">{{ stats.safety_flagged_grievances }}</div>
+                    <div class="stat-label fs-7">Safety Flagged</div>
+                    <a href="{% url 'grievances:admin_dashboard' %}?safety=1" class="small text-danger text-decoration-none fw-semibold">View <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-secondary border-4 shadow-sm">
+                    <div class="stat-number text-secondary fs-3">{{ stats.unassigned_complaints }}</div>
+                    <div class="stat-label fs-7">Unassigned</div>
+                    <a href="{% url 'grievances:admin_dashboard' %}" class="small text-secondary text-decoration-none fw-semibold">Assign <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-info border-4 shadow-sm">
+                    <div class="stat-number text-info fs-3">{{ stats.total_notices }}</div>
+                    <div class="stat-label fs-7">Notices</div>
+                    <a href="{% url 'core:notice_manage' %}" class="small text-info text-decoration-none fw-semibold">Manage <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-custom p-3 bg-white text-center border-top border-info border-4 shadow-sm">
+                    <div class="stat-number text-info fs-3">{{ stats.total_documents }}</div>
+                    <div class="stat-label fs-7">Documents</div>
+                    <a href="{% url 'core:document_list' %}" class="small text-info text-decoration-none fw-semibold">View <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Admissions & Grievances -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card card-custom p-4 bg-white h-100">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-mortarboard me-2 text-warning"></i>Recent Admission Applications</h5>
+                    {% if recent_admissions %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-custom border mb-0 small">
+                                <thead>
+                                    <tr>
+                                        <th>App#</th>
+                                        <th>Applicant</th>
+                                        <th>Program</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for app in recent_admissions %}
+                                        <tr>
+                                            <td class="font-monospace fw-bold text-warning">
+                                                <a href="{% url 'admissions:admin_detail' pk=app.pk %}" class="text-decoration-none text-warning">{{ app.application_number }}</a>
+                                            </td>
+                                            <td>{{ app.applicant_name }}</td>
+                                            <td>{{ app.program.code|default:"-" }}</td>
+                                            <td>
+                                                <span class="badge {% if app.status == 'Approved' %}bg-success{% elif app.status == 'Rejected' %}bg-danger{% elif app.status == 'Submitted' %}bg-primary{% else %}bg-secondary{% endif %}">{{ app.status }}</span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No admission applications yet.</p>
+                    {% endif %}
+                    <div class="mt-3">
+                        <a href="{% url 'admissions:admin_dashboard' %}" class="btn btn-sm btn-outline-warning fw-semibold">View All Applications</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card card-custom p-4 bg-white h-100">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-shield-exclamation me-2 text-danger"></i>Recent Grievances</h5>
+                    {% if recent_complaints %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-custom border mb-0 small">
+                                <thead>
+                                    <tr>
+                                        <th>Ref#</th>
+                                        <th>Subject</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for c in recent_complaints %}
+                                        <tr>
+                                            <td class="font-monospace fw-bold text-danger">
+                                                <a href="{% url 'grievances:admin_detail' complaint_number=c.complaint_number %}" class="text-decoration-none text-danger">{{ c.complaint_number }}</a>
+                                            </td>
+                                            <td class="text-truncate" style="max-width:140px;">{{ c.subject }}</td>
+                                            <td>
+                                                <span class="badge {% if c.priority == 'Critical' %}bg-danger{% elif c.priority == 'High' %}bg-warning text-dark{% elif c.priority == 'Medium' %}bg-info{% else %}bg-secondary{% endif %}">{{ c.priority }}</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge {% if c.status == 'Resolved' or c.status == 'Closed' %}bg-success{% elif c.status == 'Submitted' %}bg-primary{% elif c.status == 'In Progress' %}bg-info{% else %}bg-secondary{% endif %}">{{ c.status }}</span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No grievances submitted yet.</p>
+                    {% endif %}
+                    <div class="mt-3">
+                        <a href="{% url 'grievances:admin_dashboard' %}" class="btn btn-sm btn-outline-danger fw-semibold">View All Grievances</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Administration Actions -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card card-custom p-4 bg-white h-100">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-people-fill text-primary me-2"></i> Recent Student Registrations</h5>
+                    {% if recent_students %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-custom border mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Program</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for stu in recent_students %}
+                                        <tr>
+                                            <td class="font-monospace fw-bold text-primary">{{ stu.student_id }}</td>
+                                            <td>{{ stu.user.get_full_name|default:stu.user.username }}</td>
+                                            <td>{{ stu.program.code|default:"-" }}</td>
+                                            <td><span class="badge bg-success-subtle text-success border">Active</span></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No student profiles registered yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card card-custom p-4 bg-white h-100">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-person-workspace text-primary me-2"></i> Recent Faculty Profiles</h5>
+                    {% if recent_faculty %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-custom border mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>EMP ID</th>
+                                        <th>Name</th>
+                                        <th>Department</th>
+                                        <th>Designation</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for fac in recent_faculty %}
+                                        <tr>
+                                            <td class="font-monospace fw-bold text-primary">{{ fac.employee_id }}</td>
+                                            <td>{{ fac.user.get_full_name|default:fac.user.username }}</td>
+                                            <td>{{ fac.department.code|default:"-" }}</td>
+                                            <td>{{ fac.designation }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No faculty profiles registered yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

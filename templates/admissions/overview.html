@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admissions & Enrollment Portal – CampusHub Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header Banner -->
+<section class="page-header-banner">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-warning text-dark px-3 py-1.5 rounded-pill fw-bold mb-2">
+                    <i class="bi bi-mortarboard-fill me-1"></i> Admissions {{ current_cycle }}
+                </span>
+                <h1 class="display-4 fw-bold mb-2">Shape Your Future at CampusHub</h1>
+                <p class="lead text-light opacity-75 mb-4">
+                    Explore accredited undergraduate, postgraduate, and diploma programs across our specialized schools. Apply online in four simple steps.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'admissions:apply' %}" class="btn btn-warning btn-lg fw-bold px-4 shadow-sm">
+                        <i class="bi bi-pencil-square me-2"></i> Apply Online Now
+                    </a>
+                    <a href="{% url 'admissions:track' %}" class="btn btn-outline-light btn-lg fw-semibold px-4">
+                        <i class="bi bi-search me-2"></i> Track Application Status
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block text-end">
+                <div class="card bg-white text-dark p-4 rounded-4 shadow-lg text-start border-0">
+                    <div class="d-flex align-items-center gap-2 text-primary fw-bold mb-2">
+                        <i class="bi bi-clock-history fs-4"></i>
+                        <span>Current Cycle Status</span>
+                    </div>
+                    <h4 class="fw-bold mb-1 text-dark">{{ current_cycle }}</h4>
+                    <p class="small text-muted mb-3">Applications are officially open for all undergraduate & postgraduate programs.</p>
+                    <div class="alert alert-info py-2 px-3 small mb-0">
+                        <i class="bi bi-info-circle-fill me-1"></i> Demo Portal Note: Demonstration university admissions system.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Important Dates & Instructions Row -->
+<section class="py-5 bg-white border-bottom">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Admission Announcements -->
+            <div class="col-lg-7">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h4 class="fw-bold text-dark mb-0"><i class="bi bi-megaphone-fill text-primary me-2"></i> Admission Circulars & Notices</h4>
+                    <a href="{% url 'core:notice_list' %}?category=Admission" class="small fw-semibold text-primary text-decoration-none">View All Notices &rarr;</a>
+                </div>
+                {% if admission_notices %}
+                    <div class="list-group list-group-custom shadow-sm rounded-3">
+                        {% for n in admission_notices %}
+                            <a href="{% url 'core:notice_detail' n.pk %}" class="list-group-item list-group-item-action p-3">
+                                <div class="d-flex w-100 justify-content-between align-items-center mb-1">
+                                    <h6 class="mb-0 fw-bold text-dark">{{ n.title }}</h6>
+                                    <small class="text-muted font-monospace">{{ n.publication_date|date:"M d, Y" }}</small>
+                                </div>
+                                <p class="mb-1 text-muted small">{{ n.description|truncatewords:20 }}</p>
+                                <span class="badge bg-light text-primary border fs-7">{{ n.category }}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="p-4 bg-light rounded-3 text-center border">
+                        <p class="text-muted mb-0 small">No recent admission circulars published.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Important Dates -->
+            <div class="col-lg-5">
+                <h4 class="fw-bold text-dark mb-3"><i class="bi bi-calendar-check-fill text-success me-2"></i> Important Dates</h4>
+                {% if calendar_dates %}
+                    <div class="card card-custom p-3 bg-light border-0 shadow-sm">
+                        <ul class="list-unstyled mb-0">
+                            {% for ev in calendar_dates %}
+                                <li class="py-2.5 border-bottom d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fw-bold text-dark small">{{ ev.title }}</div>
+                                        <span class="badge bg-white text-muted border fs-7">{{ ev.event_type }}</span>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-primary text-white font-monospace">{{ ev.start_date|date:"M d, Y" }}</span>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% else %}
+                    <div class="card card-custom p-4 bg-light border-0 text-center">
+                        <p class="text-muted mb-0 small">Calendar dates will be updated shortly.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4 Step Application Process -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center max-w-700 mx-auto mb-5">
+            <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-1.5 rounded-pill mb-2">Application Instructions</span>
+            <h2 class="fw-bold text-dark">How to Apply Online</h2>
+            <p class="text-muted">Follow our straightforward admission workflow to secure your seat at CampusHub.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card card-custom p-4 bg-white text-center h-100 shadow-sm border-top border-primary border-4">
+                    <div class="icon-circle bg-primary-subtle text-primary mx-auto mb-3">1</div>
+                    <h5 class="fw-bold text-dark mb-2">Select Program</h5>
+                    <p class="small text-muted mb-0">Choose your academic school and preferred undergraduate or postgraduate degree program.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card card-custom p-4 bg-white text-center h-100 shadow-sm border-top border-info border-4">
+                    <div class="icon-circle bg-info-subtle text-info mx-auto mb-3">2</div>
+                    <h5 class="fw-bold text-dark mb-2">Personal & Academic Info</h5>
+                    <p class="small text-muted mb-0">Provide previous qualification details, marksheet percentage/CGPA, and contact info.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card card-custom p-4 bg-white text-center h-100 shadow-sm border-top border-warning border-4">
+                    <div class="icon-circle bg-warning-subtle text-warning mx-auto mb-3">3</div>
+                    <h5 class="fw-bold text-dark mb-2">Upload Documents</h5>
+                    <p class="small text-muted mb-0">Attach certified marksheets, identification document, and recent passport-size photo.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card card-custom p-4 bg-white text-center h-100 shadow-sm border-top border-success border-4">
+                    <div class="icon-circle bg-success-subtle text-success mx-auto mb-3">4</div>
+                    <h5 class="fw-bold text-dark mb-2">Track & Enroll</h5>
+                    <p class="small text-muted mb-0">Receive a unique application number (ADM-2026-XXXXX) to track status and review decisions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Available Programs & Eligibility Database Grid -->
+<section class="py-5 bg-white" id="available-programs">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <span class="badge bg-success-subtle text-success fw-bold px-3 py-1.5 rounded-pill mb-2">Programs Accepting Applications</span>
+                <h2 class="fw-bold text-dark mb-0">Available Degree Programs</h2>
+            </div>
+            <div>
+                <a href="{% url 'admissions:apply' %}" class="btn btn-primary fw-semibold">
+                    <i class="bi bi-pencil-square me-1"></i> Start Application
+                </a>
+            </div>
+        </div>
+
+        {% if programs %}
+            <div class="row g-4">
+                {% for prog in programs %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-custom h-100 p-4 bg-white shadow-sm d-flex flex-column border">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-primary-subtle text-primary fw-bold font-monospace px-2.5 py-1 rounded fs-7">
+                                {{ prog.code }}
+                            </span>
+                            <span class="badge bg-light text-dark border">{{ prog.degree_type }} &bull; {{ prog.duration }}</span>
+                        </div>
+                        <h4 class="fw-bold text-dark mb-1">{{ prog.name }}</h4>
+                        <div class="small text-muted mb-3"><i class="bi bi-building me-1 text-primary"></i> {{ prog.department.name }}</div>
+                        
+                        <p class="text-muted small mb-3">{{ prog.description|truncatewords:20 }}</p>
+
+                        <!-- Academic Criteria & Fee Summary -->
+                        <div class="bg-light p-3 rounded-3 mb-3 border small">
+                            <div class="mb-1">
+                                <strong class="text-dark"><i class="bi bi-check2-circle text-success me-1"></i> Eligibility:</strong>
+                                <span class="text-muted">{{ prog.eligibility|truncatewords:15 }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between pt-2 border-top">
+                                <div>
+                                    <strong class="text-dark">Annual Fees:</strong>
+                                    <span class="text-primary fw-bold">₹{{ prog.fees|floatformat:2 }}</span>
+                                </div>
+                                <div>
+                                    <strong class="text-dark">Intake:</strong>
+                                    <span class="text-dark fw-bold">{{ prog.intake }} Seats</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                            <a href="{% url 'academics:program_detail' prog.pk %}" class="small text-muted text-decoration-none">
+                                <i class="bi bi-info-circle me-1"></i> Program Details
+                            </a>
+                            <a href="{% url 'admissions:apply' %}?program={{ prog.pk }}" class="btn btn-outline-primary btn-sm fw-semibold">
+                                Apply for {{ prog.code }} <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="p-5 text-center bg-light rounded-3">
+                <p class="text-muted mb-0">No active programs are currently open for admission.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Required Documents Checklist & Disclaimer -->
+<section class="py-5 bg-light border-top">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-6">
+                <div class="card card-custom p-4 bg-white shadow-sm border-0">
+                    <h4 class="fw-bold text-dark mb-3"><i class="bi bi-file-earmark-check text-primary me-2"></i> Required Documents Checklist</h4>
+                    <p class="text-muted small mb-3">Ensure you have scanned digital copies ready before starting your online application:</p>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="py-2 border-bottom d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <span><strong>Academic Marksheets:</strong> 10th, 12th, or undergraduate degree certificates (PDF, JPG, PNG).</span>
+                        </li>
+                        <li class="py-2 border-bottom d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <span><strong>Passport-Size Photograph:</strong> Clear, recent photograph with white or light background.</span>
+                        </li>
+                        <li class="py-2 border-bottom d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <span><strong>Identity Proof:</strong> Government-issued identity document (National ID / Passport / Student ID).</span>
+                        </li>
+                        <li class="py-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <span><strong>Other Certificates:</strong> Extra-curricular achievements, sports or merit awards (optional).</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card card-custom p-4 bg-primary text-white shadow-sm border-0" style="background: linear-gradient(135deg, var(--ch-navy-dark), var(--ch-blue-primary));">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-shield-shaded me-2"></i> Application Status & Tracking</h4>
+                    <p class="text-light opacity-75 mb-4">
+                        Already submitted an application? Check your current evaluation status, missing document requests, and admission committee updates using your unique Application Number.
+                    </p>
+                    <a href="{% url 'admissions:track' %}" class="btn btn-warning fw-bold px-4 py-2">
+                        <i class="bi bi-search me-1"></i> Track Your Application Status
+                    </a>
+                    <div class="mt-4 pt-3 border-top border-secondary small text-light opacity-75">
+                        <i class="bi bi-lock-fill me-1"></i> Public tracking uses two-factor verification to safeguard applicant privacy.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

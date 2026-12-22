@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Grievance {{ complaint.complaint_number }} – CampusHub{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <a href="{% url 'grievances:admin_dashboard' %}" class="text-white-50 text-decoration-none small">
+                <i class="bi bi-arrow-left me-1"></i> Back to Grievance Dashboard
+            </a>
+            <span class="text-white-50 small">&bull;</span>
+            <span class="badge bg-warning text-dark font-monospace">{{ complaint.complaint_number }}</span>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <h1 class="display-6 fw-bold mb-1 text-white">{{ complaint.subject }}</h1>
+                <p class="text-light opacity-75 mb-0 small">
+                    Category: <strong>{{ complaint.category.name }}</strong> &bull; Issue: {{ complaint.issue_type.name }} &bull; Location: {{ complaint.location }}
+                </p>
+            </div>
+            <div class="mt-3 mt-md-0 d-flex gap-2 align-items-center">
+                {% if complaint.is_safety_flagged %}
+                    <span class="badge bg-danger px-3 py-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> Safety Concern</span>
+                {% endif %}
+                <span class="badge 
+                    {% if complaint.status == 'Resolved' or complaint.status == 'Closed' %}bg-success
+                    {% elif complaint.status == 'In Progress' or complaint.status == 'Assigned' %}bg-info text-dark
+                    {% elif complaint.status == 'More Information Required' %}bg-warning text-dark
+                    {% elif complaint.status == 'Rejected' %}bg-danger
+                    {% else %}bg-primary{% endif %} fs-6 px-3 py-2">
+                    {{ complaint.status }}
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Left: Issue Details, Attachments, Follow-ups, and Audit History -->
+            <div class="col-lg-8">
+                <!-- Grievance Description Card -->
+                <div class="card card-custom p-4 p-md-5 bg-white shadow-sm mb-4">
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <h5 class="fw-bold text-dark mb-0"><i class="bi bi-file-text-fill text-primary me-2"></i> Grievance Statement & Incident Report</h5>
+                        <span class="small text-muted font-monospace">Lodged: {{ complaint.created_at|date:"M d, Y h:i A" }}</span>
+                    </div>
+
+                    <div class="row g-3 small mb-4">
+                        <div class="col-md-6">
+                            <span class="text-muted">Incident Date:</span>
+                            <div class="fw-semibold text-dark">{{ complaint.incident_date|date:"F d, Y" }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted">Reported Location:</span>
+                            <div class="fw-bold text-dark">{{ complaint.location }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted">Suggested Priority:</span>
+                            <div>
+                                <span class="badge 
+                                    {% if complaint.priority == 'Critical' %}bg-danger
+                                    {% elif complaint.priority == 'High' %}bg-warning text-dark
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ complaint.priority }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted">Target Department:</span>
+                            <div class="fw-semibold text-dark">{{ complaint.department.name|default:"Not specified by student" }}</div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-dark mb-2">Detailed Narrative</h6>
+                    <div class="p-3 bg-light rounded-3 border text-dark lh-base small mb-4" style="white-space: pre-line;">
+                        {{ complaint.description }}
+                    </div>
+
+                    {% if complaint.attachment %}
+                        <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded-3 border mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-paperclip fs-4 text-primary"></i>
+                                <div>
+                                    <strong class="text-dark small d-block">Submitted Evidence / Photo</strong>
+                                    <span class="text-muted fs-7">Attached file uploaded during submission</span>
+                                </div>
+                            </div>
+                            <a href="{% url 'grievances:attachment_download' complaint.complaint_number %}" class="btn btn-outline-primary btn-sm fw-semibold" target="_blank">
+                                <i class="bi bi-download me-1"></i> Download File
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Follow-up Communication Thread -->
+                <div class="card card-custom p-4 bg-white shadow-sm mb-4">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                        <i class="bi bi-chat-left-text text-primary me-2"></i> Inquiries & Student Clarifications ({{ followups.count }})
+                    </h5>
+                    {% if followups %}
+                        <div class="mb-3">
+                            {% for f in followups %}
+                                <div class="p-3 rounded-3 mb-2 {% if f.is_from_student %}bg-light border-start border-3 border-info{% else %}bg-primary-subtle border-start border-3 border-primary{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <strong class="small {% if f.is_from_student %}text-dark{% else %}text-primary{% endif %}">
+                                            {% if f.is_from_student %}
+                                                {{ complaint.student.user.get_full_name|default:complaint.student.user.username }} (Student)
+                                            {% else %}
+                                                {{ f.sender.username }} (Grievance Committee)
+                                            {% endif %}
+                                        </strong>
+                                        <span class="fs-7 text-muted">{{ f.created_at|date:"M d, Y h:i A" }}</span>
+                                    </div>
+                                    <p class="small text-dark mb-1" style="white-space: pre-line;">{{ f.message }}</p>
+                                    {% if f.attachment %}
+                                        <a href="{{ f.attachment.url }}" class="small text-primary text-decoration-none" target="_blank">
+                                            <i class="bi bi-paperclip me-1"></i> Attachment file
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="small text-muted mb-0">No follow-up messages or requests recorded.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Audit Trail & Full History -->
+                <div class="card card-custom p-4 bg-white shadow-sm">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-clock-history text-primary me-2"></i> Complete Status Audit Trail</h5>
+                    {% if status_history %}
+                        <div class="timeline-custom">
+                            {% for hist in status_history %}
+                                <div class="border-start border-2 border-primary ps-3 pb-3 position-relative">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <div>
+                                            <span class="badge bg-light text-dark border fw-bold">{{ hist.previous_status }} &rarr; {{ hist.new_status }}</span>
+                                            {% if hist.changed_by %}
+                                                <span class="small text-muted ms-2">Updated by <strong>{{ hist.changed_by.username }}</strong></span>
+                                            {% endif %}
+                                        </div>
+                                        <span class="small text-muted font-monospace">{{ hist.created_at|date:"M d, Y h:i A" }}</span>
+                                    </div>
+                                    {% if hist.remarks %}
+                                        <p class="small text-muted mb-0 bg-light p-2 rounded border">{{ hist.remarks }}</p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right: Admin Action Form, Student Details, and Confidential Notes -->
+            <div class="col-lg-4">
+                <!-- Administrative Action & Assignment Form -->
+                <div class="card card-custom p-4 bg-white shadow-sm mb-4 border-top border-primary border-4">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-sliders text-primary me-2"></i> Redressal Committee Action</h5>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Grievance Status <span class="text-danger">*</span></label>
+                            {{ form.status }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Priority Level <span class="text-danger">*</span></label>
+                            {{ form.priority }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Assign Operational Staff / Faculty</label>
+                            {{ form.assigned_to }}
+                            <div class="form-text">Assigned user will receive task in their dashboard.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Assign Responsible Department</label>
+                            {{ form.assigned_department }}
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            {{ form.is_safety_flagged }}
+                            <label class="form-check-label fw-semibold text-danger" for="{{ form.is_safety_flagged.id_for_label }}">
+                                Flag as Urgent Safety Issue
+                            </label>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Public Status Note (Visible to Student)</label>
+                            {{ form.status_notes }}
+                            <div class="form-text">e.g. "Technician dispatched to Room 204" or request more info.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Resolution Description (On Resolve/Close)</label>
+                            {{ form.resolution_description }}
+                            <div class="form-text">Official solution communicated upon closing complaint.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-danger">Confidential Internal Notes</label>
+                            {{ form.admin_notes }}
+                            <div class="form-text text-danger">Strictly internal for committee members only. Never visible to student.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-bold py-2 shadow-sm">
+                            <i class="bi bi-check2-circle me-1"></i> Save Redressal Decision
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Student Identity Card (Committee Access) -->
+                <div class="card card-custom p-4 bg-white shadow-sm mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold text-dark mb-0"><i class="bi bi-person-badge text-primary me-1"></i> Lodging Student Profile</h6>
+                        {% if complaint.is_anonymous_to_assigned_staff %}
+                            <span class="badge bg-warning text-dark fs-8">Masked for Staff</span>
+                        {% endif %}
+                    </div>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Student Name:</span>
+                            <span class="fw-bold text-dark">{{ complaint.student.user.get_full_name|default:complaint.student.user.username }}</span>
+                        </li>
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Student ID:</span>
+                            <span class="font-monospace fw-bold text-primary">{{ complaint.student.student_id }}</span>
+                        </li>
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Program:</span>
+                            <span class="text-dark">{{ complaint.student.program.code|default:"-" }} (Sem {{ complaint.student.semester }})</span>
+                        </li>
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Email:</span>
+                            <span class="text-dark">{{ complaint.student.user.email }}</span>
+                        </li>
+                        <li class="py-2 d-flex justify-content-between">
+                            <span class="text-muted">Phone:</span>
+                            <span class="text-dark">{{ complaint.student.phone|default:"—" }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

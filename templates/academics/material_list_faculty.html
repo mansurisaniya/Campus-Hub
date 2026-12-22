@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Uploaded Study Materials – CampusHub Portal{% endblock %}
+
+{% block content %}
+<section class="page-header-banner">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-2">Faculty Management</span>
+                <h1 class="display-5 fw-bold mb-2">Study Materials Repository</h1>
+                <p class="lead text-light opacity-75 mb-0">Upload and manage lecture notes, reference PDFs, and course presentations.</p>
+            </div>
+            <div>
+                <a href="{% url 'academics:upload_material' %}" class="btn btn-warning fw-bold px-4 shadow-sm">
+                    <i class="bi bi-cloud-upload me-1"></i> Upload Study Material
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        {% if materials %}
+            <div class="card card-custom bg-white shadow-sm mb-4">
+                <div class="table-responsive">
+                    <table class="table table-hover table-custom mb-0">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Upload Date</th>
+                                <th>Download</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in materials %}
+                                <tr>
+                                    <td class="font-monospace fw-bold text-primary">{{ item.subject.code }}</td>
+                                    <td class="fw-semibold text-dark">{{ item.title }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ item.material_type }}</span></td>
+                                    <td class="small">{{ item.upload_date|date:"d M Y, h:i A" }}</td>
+                                    <td>
+                                        <a href="{{ item.file.url }}" class="btn btn-outline-primary btn-sm fw-semibold" download>
+                                            Download <i class="bi bi-download ms-1"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="card card-custom p-5 text-center my-4 bg-white">
+                <i class="bi bi-folder-plus text-primary display-4 mb-3"></i>
+                <h4 class="fw-bold">No Study Materials Uploaded</h4>
+                <p class="text-muted mb-4">You have not uploaded any study resources or notes for your assigned subjects yet.</p>
+                <div>
+                    <a href="{% url 'academics:upload_material' %}" class="btn btn-primary fw-semibold px-4">
+                        <i class="bi bi-cloud-upload me-1"></i> Upload First Resource
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

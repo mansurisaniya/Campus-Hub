@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Application Submitted – {{ application.application_number }} – CampusHub{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light min-vh-75 d-flex align-items-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card card-custom p-4 p-md-5 bg-white shadow text-center border-top border-success border-4">
+                    <img src="{% static 'images/campushub_logo.png' %}" alt="CampusHub Logo" class="auth-brand-logo mb-3" style="height: 76px; width: auto; max-width: 100%; object-fit: contain; display: block; margin: 0 auto 1rem;">
+                    <div class="icon-circle bg-success-subtle text-success mx-auto mb-3" style="width: 70px; height: 70px; font-size: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+
+                    <h2 class="fw-bold text-dark mb-1">Application Submitted Successfully!</h2>
+                    <p class="text-muted mb-4">Your online application has been securely recorded in the university admission database.</p>
+
+                    <!-- Application Number Callout Box -->
+                    <div class="bg-primary-subtle border border-primary p-4 rounded-3 mb-4 max-w-500 mx-auto">
+                        <div class="text-muted small fw-semibold text-uppercase tracking-wider">Your Official Application Number</div>
+                        <div class="display-6 fw-extrabold text-primary font-monospace my-1">
+                            {{ application.application_number }}
+                        </div>
+                        <div class="small text-muted">Please save or note down this number to track your admission status.</div>
+                    </div>
+
+                    <!-- Application Summary Table -->
+                    <div class="table-responsive max-w-600 mx-auto text-start mb-4">
+                        <table class="table table-bordered small">
+                            <tbody>
+                                <tr>
+                                    <th class="bg-light text-muted w-40">Applicant Name:</th>
+                                    <td class="fw-semibold text-dark">{{ application.applicant_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light text-muted">Registered Email:</th>
+                                    <td class="text-dark">{{ application.email }}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light text-muted">Degree Program:</th>
+                                    <td class="fw-semibold text-primary">{{ application.program.name }} ({{ application.program.code }})</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light text-muted">Department:</th>
+                                    <td class="text-dark">{{ application.department.name }}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light text-muted">Academic Cycle:</th>
+                                    <td class="text-dark">{{ application.academic_year }}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light text-muted">Initial Status:</th>
+                                    <td><span class="badge bg-primary">{{ application.status }}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Next Steps -->
+                    <div class="alert alert-light border text-start p-3 rounded-3 mb-4">
+                        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-info-circle-fill text-primary me-1"></i> What happens next?</h6>
+                        <ol class="small text-muted mb-0 ps-3">
+                            <li>Our admissions committee will verify your previous marksheet and eligibility criteria.</li>
+                            <li>If additional documents are required, you will see a request on the tracking portal.</li>
+                            <li>You can track the progress of your application anytime using your Application Number and registered Date of Birth.</li>
+                        </ol>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                        <a href="{% url 'admissions:track' %}" class="btn btn-primary fw-semibold px-4">
+                            <i class="bi bi-search me-1"></i> Track Application Status
+                        </a>
+                        <a href="{% url 'core:home' %}" class="btn btn-outline-secondary fw-semibold px-4">
+                            Return to Homepage
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

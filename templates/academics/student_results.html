@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Academic Results | CampusHub{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb & Header -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'accounts:student_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Academic Results</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-award-fill text-warning me-2"></i>Academic Results & Transcripts</h2>
+            <p class="text-muted mb-0">Official published evaluation marks, SGPA & CGPA performance statement</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <!-- Semester Filter Dropdown -->
+            <form method="get" class="d-flex align-items-center gap-2">
+                <label for="semSelect" class="form-label mb-0 fw-semibold me-1">Semester:</label>
+                <select name="semester" id="semSelect" class="form-select form-select-sm" onchange="this.form.submit()">
+                    {% for sem in available_semesters %}
+                    <option value="{{ sem }}" {% if sem == selected_semester %}selected{% endif %}>Semester {{ sem }}</option>
+                    {% empty %}
+                    <option value="{{ student_profile.semester }}">Semester {{ student_profile.semester }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+            {% if published_marks %}
+            <a href="{% url 'academics:printable_result' examination_id=published_marks.0.examination.id %}" target="_blank" class="btn btn-sm btn-outline-secondary shadow-sm ms-2">
+                <i class="bi bi-printer me-1"></i> Print Result
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Overview Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm bg-primary text-white p-3 h-100">
+                <span class="text-white-50 small text-uppercase fw-bold">Current CGPA</span>
+                <div class="d-flex align-items-baseline gap-2 mt-2">
+                    <h1 class="fw-extrabold mb-0 display-5">{{ cgpa|default:"0.00" }}</h1>
+                    <span class="fs-6">/ 10.0</span>
+                </div>
+                <span class="small mt-2 text-white-50">Credit-Weighted Cumulative</span>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm bg-success text-white p-3 h-100">
+                <span class="text-white-50 small text-uppercase fw-bold">Sem {{ selected_semester }} SGPA</span>
+                <div class="d-flex align-items-baseline gap-2 mt-2">
+                    <h1 class="fw-extrabold mb-0 display-5">{{ sgpa|default:"0.00" }}</h1>
+                    <span class="fs-6">/ 10.0</span>
+                </div>
+                <span class="small mt-2 text-white-50">Semester Grade Point Average</span>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm bg-white p-3 h-100 border-start border-4 border-info">
+                <span class="text-muted small text-uppercase fw-bold">Earned Credits</span>
+                <div class="d-flex align-items-baseline gap-2 mt-2">
+                    <h2 class="fw-bold mb-0 text-dark">{{ total_earned_credits_overall }}</h2>
+                    <span class="text-muted">Credits</span>
+                </div>
+                <span class="small text-muted mt-2">Passed Subjects</span>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm bg-white p-3 h-100 border-start border-4 border-warning">
+                <span class="text-muted small text-uppercase fw-bold">Passed / Failed</span>
+                <div class="d-flex align-items-baseline gap-2 mt-2">
+                    <h2 class="fw-bold mb-0 text-success">{{ total_passed_overall }}</h2>
+                    <span class="text-muted">Pass</span>
+                    {% if total_failed_overall > 0 %}
+                    <span class="fw-bold text-danger ms-2">{{ total_failed_overall }} Fail</span>
+                    {% endif %}
+                </div>
+                <span class="small text-muted mt-2">Subject Records</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Published Result Table -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-body py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">
+                <i class="bi bi-file-earmark-text text-primary me-2"></i>Subject-Wise Statement of Marks &mdash; Semester {{ selected_semester }}
+            </h5>
+            <span class="badge bg-success"><i class="bi bi-shield-check me-1"></i>Official Published Result</span>
+        </div>
+        <div class="card-body p-0">
+            {% if published_marks %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Subject Code & Title</th>
+                            <th class="text-center">Credits</th>
+                            <th class="text-center">Internal</th>
+                            <th class="text-center">External</th>
+                            <th class="text-center">Practical</th>
+                            <th class="text-center">Total Marks</th>
+                            <th class="text-center">Grade</th>
+                            <th class="text-center">Grade Point</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mark in published_marks %}
+                        <tr class="{% if mark.grade == 'F' %}table-danger{% endif %}">
+                            <td>
+                                <span class="badge bg-secondary me-1">{{ mark.subject.code }}</span>
+                                <strong class="text-dark">{{ mark.subject.name }}</strong>
+                            </td>
+                            <td class="text-center fw-semibold">{{ mark.subject.credits }}</td>
+                            <td class="text-center">{{ mark.internal_marks|default:"-" }}</td>
+                            <td class="text-center">{{ mark.external_marks|default:"-" }}</td>
+                            <td class="text-center">{{ mark.practical_marks|default:"-" }}</td>
+                            <td class="text-center fw-bold">
+                                {{ mark.total_marks }} / {{ mark.maximum_marks }}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge {% if mark.grade == 'A+' or mark.grade == 'A' %}bg-success{% elif mark.grade == 'F' %}bg-danger{% else %}bg-primary{% endif %} fs-6 px-3">
+                                    {{ mark.grade }}
+                                </span>
+                            </td>
+                            <td class="text-center fw-bold text-dark">{{ mark.grade_point }}</td>
+                            <td>
+                                {% if mark.grade == 'F' %}
+                                <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>FAILED</span>
+                                {% else %}
+                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>PASSED</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light border-top">
+                        <tr>
+                            <td colspan="6" class="text-end fw-bold">Semester {{ selected_semester }} SGPA:</td>
+                            <td colspan="3" class="fw-extrabold text-primary fs-5">{{ sgpa }} / 10.0</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-lock display-4 text-muted"></i>
+                <h5 class="mt-3 text-muted">No Published Results Found</h5>
+                <p class="text-muted small">Results for Semester {{ selected_semester }} are either undergoing evaluation or awaiting admin publication.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Semester Performance Summary Breakdown -->
+    {% if semester_performance %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-body py-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-bar-chart-steps text-info me-2"></i>Semester Progress Breakdown</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                {% for sem_item in semester_performance %}
+                <div class="col-md-4">
+                    <div class="card border-0 bg-light p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold mb-0">Semester {{ sem_item.semester }}</h6>
+                            <span class="badge bg-primary fs-6">SGPA: {{ sem_item.sgpa }}</span>
+                        </div>
+                        <p class="small text-muted mb-1">Total Credits Attempted: <strong>{{ sem_item.credits }}</strong></p>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">Passed: {{ sem_item.passed }}</span>
+                            {% if sem_item.failed > 0 %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Failed: {{ sem_item.failed }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
