@@ -1,0 +1,106 @@
+@startuml
+' System boundary
+rectangle "Campus Hub – Smart University Portal" {
+
+  '--- Student section ---
+  package "Student" {
+    usecase "Register and Login" as UC_Student_Login
+    usecase "Manage Profile" as UC_Student_Profile
+    usecase "View Departments and Courses" as UC_Student_DeptCourses
+    usecase "View Subjects" as UC_Student_Subjects
+    usecase "View Attendance" as UC_Student_Attendance
+    usecase "View Timetable" as UC_Student_Timetable
+    usecase "View Study Materials" as UC_Student_Materials
+    usecase "View Assignments" as UC_Student_Assignments
+    usecase "View Examination Schedule" as UC_Student_Exams
+    usecase "View Results" as UC_Student_Results
+    usecase "Apply for Scholarships" as UC_Student_ApplyScholarship
+    usecase "Track Scholarship Applications" as UC_Student_TrackScholarship
+    usecase "View University Events" as UC_Student_Events
+    usecase "Submit and Track Grievances" as UC_Student_Grievances
+    usecase "Use Campus Assistant Chatbot" as UC_Student_Chatbot
+    usecase "View Certificates" as UC_Student_Certificates
+    usecase "View Gallery" as UC_Student_Gallery
+    usecase "Submit Feedback" as UC_Student_Feedback
+  }
+
+  '--- Faculty section ---
+  package "Faculty" {
+    usecase "Login" as UC_Faculty_Login
+    usecase "Manage Profile" as UC_Faculty_Profile
+    usecase "Manage Attendance" as UC_Faculty_Attendance
+    usecase "Manage Assignments" as UC_Faculty_Assignments
+    usecase "Upload Study Materials" as UC_Faculty_Materials
+    usecase "Manage Academic Results" as UC_Faculty_Results
+    usecase "View Student Information" as UC_Faculty_StudentInfo
+    usecase "Manage Events" as UC_Faculty_Events
+    usecase "Respond to Assigned Grievances" as UC_Faculty_Grievances
+    usecase "Use Campus Assistant Chatbot" as UC_Faculty_Chatbot
+  }
+
+  '--- Admin section (separate box) ---
+  package "Admin" {
+    usecase "Manage Users and Roles" as UC_Admin_Users
+    usecase "Manage Departments" as UC_Admin_Departments
+    usecase "Manage Courses and Programs" as UC_Admin_Programs
+    usecase "Manage Admissions" as UC_Admin_Admissions
+    usecase "Review Scholarship Applications" as UC_Admin_ScholarshipApps
+    usecase "Manage Grievances" as UC_Admin_Grievances
+    usecase "Manage Certificates" as UC_Admin_Certificates
+    usecase "Manage Gallery" as UC_Admin_Gallery
+    usecase "Manage Feedback" as UC_Admin_Feedback
+    usecase "Manage Chatbot Knowledge Base" as UC_Admin_ChatbotKB
+    usecase "View Dashboard and Reports" as UC_Admin_Dashboard
+    usecase "Login" as UC_Admin_Login
+  }
+}
+
+' Actors
+actor Student
+actor Faculty
+actor Admin
+
+' Associations
+Student --> UC_Student_Login
+Student --> UC_Student_Profile
+Student --> UC_Student_DeptCourses
+Student --> UC_Student_Subjects
+Student --> UC_Student_Attendance
+Student --> UC_Student_Timetable
+Student --> UC_Student_Materials
+Student --> UC_Student_Assignments
+Student --> UC_Student_Exams
+Student --> UC_Student_Results
+Student --> UC_Student_ApplyScholarship
+Student --> UC_Student_TrackScholarship
+Student --> UC_Student_Events
+Student --> UC_Student_Grievances
+Student --> UC_Student_Chatbot
+Student --> UC_Student_Certificates
+Student --> UC_Student_Gallery
+Student --> UC_Student_Feedback
+
+Faculty --> UC_Faculty_Login
+Faculty --> UC_Faculty_Profile
+Faculty --> UC_Faculty_Attendance
+Faculty --> UC_Faculty_Assignments
+Faculty --> UC_Faculty_Materials
+Faculty --> UC_Faculty_Results
+Faculty --> UC_Faculty_StudentInfo
+Faculty --> UC_Faculty_Events
+Faculty --> UC_Faculty_Grievances
+Faculty --> UC_Faculty_Chatbot
+
+Admin --> UC_Admin_Login
+Admin --> UC_Admin_Users
+Admin --> UC_Admin_Departments
+Admin --> UC_Admin_Programs
+Admin --> UC_Admin_Admissions
+Admin --> UC_Admin_ScholarshipApps
+Admin --> UC_Admin_Grievances
+Admin --> UC_Admin_Certificates
+Admin --> UC_Admin_Gallery
+Admin --> UC_Admin_Feedback
+Admin --> UC_Admin_ChatbotKB
+Admin --> UC_Admin_Dashboard
+@enduml
